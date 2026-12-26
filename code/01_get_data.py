@@ -1,8 +1,9 @@
 """Stage 1 -- get the data and freeze it.
 
-Downloads the 11 series of the project from their official publishers (or a
-public mirror of them), then cuts them at a fixed date, so that anyone who
-runs this script later works with the same numbers.
+Gets the 11 series of the project: 10 downloaded from their official
+publishers (or a public mirror of them), and the recession dates typed below.
+They are cut at a fixed date. If a publisher later corrects past values, the
+fingerprints no longer match and the script says so.
 
 Nothing is cleaned here: gaps stay empty and no series is transformed.
 
@@ -37,6 +38,7 @@ from helpers import DATA, RAW, download
 FIRST_MONTH = "1950-01"
 LAST_MONTH = "2026-09"      # last month of data used
 LAST_VINTAGE = "2026-11"    # last publication month used
+LAST_ROW = "2026-10"        # last month inside that vintage
 
 PHILLY = ("https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/"
           "real-time-data/data-files/xlsx/{}.xlsx")
@@ -73,10 +75,20 @@ DOWNLOADS = RAW / "downloads"
 
 
 def fetch(url: str, filename: str) -> bytes:
-    """Download a file and keep it exactly as published."""
+    """Download a file and keep it exactly as published.
+
+    If the site does not answer, use the copy of an earlier run, if any.
+    """
     print(f"  {filename} ...", end=" ", flush=True)
-    content = download(url)
-    (DOWNLOADS / filename).write_bytes(content)
+    path = DOWNLOADS / filename
+    try:
+        content = download(url)
+    except RuntimeError:
+        if not path.exists():
+            raise
+        print("site unreachable, using the saved copy")
+        return path.read_bytes()
+    path.write_bytes(content)
     print("ok", flush=True)
     return content
 
@@ -221,7 +233,7 @@ def main() -> int:
 
     tables = {"monthly": monthly}
     for name in ("payrolls", "industrial_production", "housing_starts"):
-        tables[f"vintages_{name}"] = vintages[name].loc[FIRST_MONTH:]
+        tables[f"vintages_{name}"] = vintages[name].loc[FIRST_MONTH:LAST_ROW]
     prints = save(tables)
 
     print()

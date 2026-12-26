@@ -1,7 +1,8 @@
-"""Code shared by more than one stage: project paths and HTTP downloads.
+"""Code shared by more than one stage: paths, downloads, file reading and the
+"gap" that measures high or low growth and inflation.
 
 Written with Claude Code (Anthropic), asked for a download function that
-retries when the network fails.
+retries when the network fails, and for the gap chosen by Danny Al Fallouji.
 """
 
 from __future__ import annotations
@@ -9,12 +10,16 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 RAW = DATA / "raw"
+PROCESSED = DATA / "processed"
 FIGURES = ROOT / "figures"
+
 
 def download(url: str, retries: int = 3, timeout: tuple = (10, 60)) -> bytes:
     """GET a URL and return its body, retrying transient failures with backoff.
@@ -33,3 +38,31 @@ def download(url: str, retries: int = 3, timeout: tuple = (10, 60)) -> bytes:
             if attempt == retries - 1:
                 raise RuntimeError(f"download failed after {retries} tries: {url}") from exc
             time.sleep(2 * 2 ** attempt)
+
+
+def read_monthly(path: Path) -> pd.DataFrame:
+    """Read a table with one row per month."""
+    table = pd.read_csv(path, index_col=0)
+    table.index = pd.PeriodIndex(table.index, freq="M", name="month")
+    return table
+
+
+def read_vintages(name: str) -> pd.DataFrame:
+    """Read a table of vintages: rows = months, columns = publication months."""
+    table = read_monthly(RAW / f"vintages_{name}.csv")
+    table.columns = pd.PeriodIndex(table.columns, freq="M")
+    return table
+
+
+def yearly_change(level: pd.Series) -> pd.Series:
+    """12-month log change, in %. Months must be consecutive."""
+    return 100 * np.log(level).diff(12)
+
+
+def gap(level: pd.Series) -> pd.Series:
+    """Yearly change (3-month average) minus its median over the last 10 years.
+
+    Zero or more means "high", below zero means "low". Only the past is used.
+    """
+    change = yearly_change(level).rolling(3).mean()
+    return change - change.rolling(120).median()

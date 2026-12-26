@@ -228,12 +228,15 @@ docs/
 # Logs
 *.log
 
-# Raw downloads: several FRED series are under third-party copyright
-# (Moody's, Cboe, NASDAQ, University of Michigan); regenerate them with
-# code/01_get_data.py (see README).
+# Raw data: not redistributed, downloaded by code/01_get_data.py
 data/raw/*
 !data/raw/.gitkeep
 !data/raw/README.md
 
+# Cleaned table, rebuilt by code/02_clean.py from the raw data
+data/processed/
+
 # Editor settings
+.vscode/
+.DS_Store
 .idea/

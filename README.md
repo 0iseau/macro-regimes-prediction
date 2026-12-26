@@ -34,10 +34,12 @@ pip install -r requirements.txt
 | Step | Command | Time | Produces |
 |---|---|---|---|
 | 1. Get the data | `python code/01_get_data.py` | ~1 min | `data/raw/` |
+| 2. Clean | `python code/02_clean.py` | ~10 s | `data/processed/panel.csv` |
 
 ## Data: sources and licences
 
-Data end in September 2026, as published up to November 2026. The files are not
+Data end in September 2026. Payrolls, industrial production, housing starts and
+unemployment are used as published in November 2026. The files are not
 in this repository: step 1 downloads them and compares them with
 `data/checksums.csv`. Later steps need step 1 first.
 
@@ -56,6 +58,8 @@ Known limits, handled in step 2:
 - The credit spread starts in 1973, housing starts in 1959.
 - Payrolls, industrial production and housing starts are revised after
   publication: past vintages show what was known at each date.
+- Unemployment is used in its current version (revisions are small).
+- If a site is down, step 1 reuses the copy of an earlier run, or stops.
 
 ## Use of AI
 
