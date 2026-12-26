@@ -33,8 +33,9 @@ pip install -r requirements.txt
 
 | Step | Command | Time | Produces |
 |---|---|---|---|
-| 1. Get the data | `python code/01_get_data.py` | ~1 min | `data/raw/` |
+| 1. Get the data | `python code/01_get_data.py` | ~20 s | `data/raw/` |
 | 2. Clean | `python code/02_clean.py` | ~10 s | `data/processed/panel.csv` |
+| 3. Define regimes | `python code/03_regimes.py` | ~10 s | `data/processed/labels.csv`, `labels_known.csv` |
 
 ## Data: sources and licences
 

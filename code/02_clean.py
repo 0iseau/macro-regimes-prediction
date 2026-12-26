@@ -25,35 +25,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from helpers import PROCESSED, RAW, gap, read_monthly, read_vintages, yearly_change
+from helpers import (LATE, PROCESSED, RAW, fill_october_2025, gap, read_monthly,
+                     read_vintages, yearly_change)
 
 FIRST = pd.Period("1968-02")   # first vintage of housing starts
 LAST = pd.Period("2026-09")
 VINTAGES = ("payrolls", "industrial_production", "housing_starts")
-
-# Months whose figures came out late because of a US government shutdown:
-# month t -> last month published at the end of t (instead of t-1).
-# Release dates: https://www.bls.gov/bls/histreleasedates.pdf and
-# https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm
-LATE = {
-    "cpi": {"1996-01": "1995-11", "2025-10": "2025-09", "2025-11": "2025-09"},
-    "unemployment": {"2025-10": "2025-08", "2025-11": "2025-09"},
-}
-
-
-def fill_october_2025(monthly: pd.DataFrame) -> pd.DataFrame:
-    """October 2025 was never surveyed: use the average of September and November.
-
-    The filled value is used only from December 2025, once November is known.
-    Prices use the geometric mean, unemployment the simple one.
-    """
-    monthly = monthly.copy()
-    before, hole, after = (pd.Period(f"2025-{m}") for m in ("09", "10", "11"))
-    if after in monthly.index:
-        monthly.loc[hole, "cpi"] = np.sqrt(monthly.cpi[before] * monthly.cpi[after])
-        monthly.loc[hole, "unemployment"] = (
-            monthly.unemployment[before] + monthly.unemployment[after]) / 2
-    return monthly
 
 
 def known_with_lag(series: pd.Series, months: pd.PeriodIndex, name: str = "") -> pd.Series:

@@ -14,8 +14,7 @@ Output (data/raw/):
                         one column per publication month, so that column
                         2008-09 holds the numbers known in September 2008
 Output (data/):
-  checksums.csv         fingerprint of each frozen table. If it exists, the
-                        new tables are compared with it.
+  checksums.csv         fingerprint of each frozen table, to detect changes
 
     python code/01_get_data.py
 
@@ -74,30 +73,30 @@ NBER = [
 DOWNLOADS = RAW / "downloads"
 
 
-def fetch(url: str, filename: str) -> bytes:
-    """Download a file and keep it exactly as published.
+def fetch(url, filename: str, parse):
+    """Download a file, read it with `parse` and keep it exactly as published.
 
-    If the site does not answer, use the copy of an earlier run, if any.
+    `url` is an address, or a function that finds it. If the site does not
+    answer, or sends something unreadable, use the copy of an earlier run.
     """
     print(f"  {filename} ...", end=" ", flush=True)
     path = DOWNLOADS / filename
     try:
-        content = download(url)
-    except RuntimeError:
+        content = download(url() if callable(url) else url)
+        result = parse(content)
+    except Exception as error:
         if not path.exists():
             raise
-        print("site unreachable, using the saved copy")
-        return path.read_bytes()
-    path.write_bytes(content)
+        print(f"problem ({error}), using the saved copy", flush=True)
+        return parse(path.read_bytes())
+    path.write_bytes(content)      # only once we know it can be read
     print("ok", flush=True)
-    return content
+    return result
 
 
-def get_vintages(name: str) -> pd.DataFrame:
+def parse_vintages(content: bytes) -> pd.DataFrame:
     """Philadelphia Fed file: rows = months, columns = publication dates."""
-    filename = PHILLY_FILES[name] + ".xlsx"
-    table = pd.read_excel(io.BytesIO(fetch(PHILLY.format(PHILLY_FILES[name]), filename)),
-                          engine="calamine")
+    table = pd.read_excel(io.BytesIO(content), engine="calamine")
     table.index = pd.PeriodIndex(table.pop("DATE").str.replace(":", "-"), freq="M")
     # Column names end with the vintage, e.g. EMPLOY08M9 or RUC65Q4.
     vintages = []
@@ -110,28 +109,32 @@ def get_vintages(name: str) -> pd.DataFrame:
     table.columns = pd.PeriodIndex(vintages, freq="M")
     table = table.loc[:, table.columns <= LAST_VINTAGE]
     if table.columns[-1] != pd.Period(LAST_VINTAGE):
-        raise ValueError(f"{name}: vintage {LAST_VINTAGE} not found")
+        raise ValueError(f"vintage {LAST_VINTAGE} not found")
     return table.apply(pd.to_numeric, errors="coerce")
 
 
-def get_dbnomics(code: str, filename: str) -> pd.Series:
+def parse_dbnomics(content: bytes) -> pd.Series:
     """DBnomics, a public mirror of official statistics."""
-    doc = json.loads(fetch(DBNOMICS.format(code), filename))["series"]["docs"][0]
+    doc = json.loads(content)["series"]["docs"][0]
     index = pd.PeriodIndex([p[:7] for p in doc["period"]], freq="M")
     return pd.to_numeric(pd.Series(doc["value"], index=index), errors="coerce")
 
 
-def get_cpi() -> pd.Series:
-    """Unadjusted CPI: DBnomics for the history, the BLS for recent years."""
-    history = get_dbnomics("BLS/cu/CUUR0000SA0", "cpi_history.json").dropna()
-    answer = json.loads(fetch(BLS, "cpi_recent.json"))
+def parse_bls(content: bytes) -> pd.Series:
+    answer = json.loads(content)
     if answer["status"] != "REQUEST_SUCCEEDED":
         raise ValueError(f"BLS: {answer['message']}")
     rows = [r for r in answer["Results"]["series"][0]["data"] if r["period"] != "M13"]
-    recent = pd.Series([r["value"] for r in rows],
-                       index=pd.PeriodIndex([f"{r['year']}-{r['period'][1:]}" for r in rows],
-                                            freq="M"))
-    recent = pd.to_numeric(recent, errors="coerce").sort_index()
+    index = pd.PeriodIndex([f"{r['year']}-{r['period'][1:]}" for r in rows], freq="M")
+    return pd.to_numeric(pd.Series([r["value"] for r in rows], index=index),
+                         errors="coerce").sort_index()
+
+
+def get_cpi() -> pd.Series:
+    """Unadjusted CPI: DBnomics for the history, the BLS for recent years."""
+    history = fetch(DBNOMICS.format("BLS/cu/CUUR0000SA0"), "cpi_history.json",
+                    parse_dbnomics).dropna()
+    recent = fetch(BLS, "cpi_recent.json", parse_bls)
     # Both sources must agree in the months they share.
     gap = (history - recent).dropna().abs()
     if gap.empty or gap.max() > 0.001:
@@ -139,23 +142,28 @@ def get_cpi() -> pd.Series:
     return recent.combine_first(history)
 
 
-def get_sp500() -> pd.Series:
-    """Shiller's S&P 500: average of daily closing prices in each month."""
+def find_shiller() -> str:
+    """The address of Shiller's file changes: read it on his page."""
     page = download(SHILLER).decode("utf-8", errors="replace")
-    link = re.search(r"//[^\"'\s]+/ie_data\.xls", page)   # the address changes
+    link = re.search(r"//[^\"'\s]+/ie_data\.xls", page)
     if link is None:
-        raise ValueError("Shiller: link to ie_data.xls not found")
-    sheet = pd.read_excel(io.BytesIO(fetch("https:" + link.group(), "ie_data.xls")),
-                          sheet_name="Data", header=None, engine="calamine")
+        raise ValueError("link to ie_data.xls not found")
+    return "https:" + link.group()
+
+
+def parse_shiller(content: bytes) -> pd.Series:
+    """Shiller's S&P 500: average of daily closing prices in each month."""
+    sheet = pd.read_excel(io.BytesIO(content), sheet_name="Data", header=None,
+                          engine="calamine")
     data = sheet.iloc[8:, [0, 1]].apply(pd.to_numeric, errors="coerce").dropna()
     # Dates are numbers: 2023.1 means October 2023, 2023.01 means January.
     stamps = [f"{date:.2f}".replace(".", "-") for date in data[0]]
     return pd.Series(data[1].to_numpy(), index=pd.PeriodIndex(stamps, freq="M"))
 
 
-def get_credit_spread() -> pd.Series:
+def parse_credit_spread(content: bytes) -> pd.Series:
     """Gilchrist-Zakrajsek corporate bond spread, starts in 1973."""
-    data = pd.read_csv(io.BytesIO(fetch(CREDIT, "ebp_csv.csv")))
+    data = pd.read_csv(io.BytesIO(content))
     return pd.Series(data["gz_spread"].to_numpy(),
                      index=pd.PeriodIndex(pd.to_datetime(data["date"]), freq="M"))
 
@@ -187,46 +195,57 @@ def check_payrolls(payrolls: pd.DataFrame) -> None:
         raise ValueError("payrolls: the September 2008 vintage is not as expected")
 
 
-def save(tables: dict[str, pd.DataFrame]) -> dict[str, str]:
-    """Write each table as CSV and return its SHA-256 fingerprint."""
-    prints = {}
-    for name, table in tables.items():
-        text = table.to_csv(index_label="month", float_format="%.4f", lineterminator="\n")
-        (RAW / f"{name}.csv").write_bytes(text.encode())
-        prints[name] = hashlib.sha256(text.encode()).hexdigest()
-    return prints
+def fingerprint(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
 
 
-def compare(prints: dict[str, str]) -> bool:
-    """Compare with the saved fingerprints, or save them the first time."""
-    path = DATA / "checksums.csv"
-    if not path.exists():
-        pd.Series(prints, name="sha256").to_csv(path, index_label="table", lineterminator="\n")
-        print(f"\nFingerprints saved to {path.name}")
-        return True
-    expected = pd.read_csv(path, index_col="table")["sha256"].to_dict()
-    changed = [name for name in prints if prints[name] != expected.get(name)]
-    if changed:
-        print(f"\nWARNING: not the data used in the paper: {changed}")
-        print("The publisher changed past values. Results may differ slightly.")
-    else:
-        print("\nSame data as in the paper: all fingerprints match.")
-    return not changed
+def save(tables: dict[str, pd.DataFrame]) -> bool:
+    """Save the tables and compare them with the fingerprints of the paper.
+
+    If a publisher changed past values, tables saved by an earlier run that
+    still match the paper are kept. Returns True if all tables match.
+    """
+    contents = {name: table.to_csv(index_label="month", float_format="%.4f",
+                                   lineterminator="\n").encode()
+                for name, table in tables.items()}
+    checksums = DATA / "checksums.csv"
+    if not checksums.exists():
+        pd.Series({name: fingerprint(c) for name, c in contents.items()}, name="sha256"
+                  ).to_csv(checksums, index_label="table", lineterminator="\n")
+    expected = pd.read_csv(checksums, index_col="table")["sha256"]
+
+    print()
+    same = True
+    for name, content in contents.items():
+        path = RAW / f"{name}.csv"
+        if fingerprint(content) == expected[name]:
+            path.write_bytes(content)
+        elif path.exists() and fingerprint(path.read_bytes()) == expected[name]:
+            print(f"{name}: past values changed, the saved table of the paper is kept")
+        else:
+            path.write_bytes(content)
+            same = False
+            print(f"WARNING {name}: past values changed, results may differ from the paper")
+    if same:
+        print("Same data as in the paper: all fingerprints match.")
+    return same
 
 
 def main() -> int:
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
     print(f"Downloading to {DOWNLOADS}")
 
-    vintages = {name: get_vintages(name) for name in PHILLY_FILES}
+    vintages = {name: fetch(PHILLY.format(file), f"{file}.xlsx", parse_vintages)
+                for name, file in PHILLY_FILES.items()}
     check_payrolls(vintages["payrolls"])
 
     months = pd.period_range(FIRST_MONTH, LAST_MONTH, freq="M")
     columns = {name: table[pd.Period(LAST_VINTAGE)] for name, table in vintages.items()}
     columns["cpi"] = get_cpi()
-    columns |= {name: get_dbnomics(code, f"{name}.json") for name, code in RATES.items()}
-    columns["sp500"] = get_sp500()
-    columns["credit_spread"] = get_credit_spread()
+    columns |= {name: fetch(DBNOMICS.format(code), f"{name}.json", parse_dbnomics)
+                for name, code in RATES.items()}
+    columns["sp500"] = fetch(find_shiller, "ie_data.xls", parse_shiller)
+    columns["credit_spread"] = fetch(CREDIT, "ebp_csv.csv", parse_credit_spread)
     columns["recession"] = get_nber(months)
     monthly = pd.DataFrame({name: s.reindex(months) for name, s in columns.items()})
     check_monthly(monthly)
@@ -234,7 +253,6 @@ def main() -> int:
     tables = {"monthly": monthly}
     for name in ("payrolls", "industrial_production", "housing_starts"):
         tables[f"vintages_{name}"] = vintages[name].loc[FIRST_MONTH:LAST_ROW]
-    prints = save(tables)
 
     print()
     print(pd.DataFrame({
@@ -246,7 +264,7 @@ def main() -> int:
     for name, table in tables.items():
         if name != "monthly":
             print(f"{name}: {table.shape[1]} vintages, {table.columns[0]} to {table.columns[-1]}")
-    return 0 if compare(prints) else 1
+    return 0 if save(tables) else 1
 
 
 if __name__ == "__main__":

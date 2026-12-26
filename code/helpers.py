@@ -1,5 +1,5 @@
-"""Code shared by more than one stage: paths, downloads, file reading and the
-"gap" that measures high or low growth and inflation.
+"""Code shared by more than one stage: paths, downloads, file reading, late
+publications and the "gap" that measures high or low growth and inflation.
 
 Written with Claude Code (Anthropic), asked for a download function that
 retries when the network fails, and for the gap chosen by Danny Al Fallouji.
@@ -19,6 +19,15 @@ DATA = ROOT / "data"
 RAW = DATA / "raw"
 PROCESSED = DATA / "processed"
 FIGURES = ROOT / "figures"
+
+# Months whose figures came out late because of a US government shutdown:
+# month t -> last month published at the end of t (instead of t-1).
+# Release dates: https://www.bls.gov/bls/histreleasedates.pdf and
+# https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm
+LATE = {
+    "cpi": {"1996-01": "1995-11", "2025-10": "2025-09", "2025-11": "2025-09"},
+    "unemployment": {"2025-10": "2025-08", "2025-11": "2025-09"},
+}
 
 
 def download(url: str, retries: int = 3, timeout: tuple = (10, 60)) -> bytes:
@@ -65,4 +74,20 @@ def gap(level: pd.Series) -> pd.Series:
     Zero or more means "high", below zero means "low". Only the past is used.
     """
     change = yearly_change(level).rolling(3).mean()
-    return change - change.rolling(120).median()
+    # Rounded so that computing noise never decides between high and low.
+    return (change - change.rolling(120).median()).round(9)
+
+
+def fill_october_2025(monthly: pd.DataFrame) -> pd.DataFrame:
+    """October 2025 was never surveyed: use the average of September and November.
+
+    The filled value is used only from December 2025, once November is known.
+    Prices use the geometric mean, unemployment the simple one.
+    """
+    monthly = monthly.copy()
+    before, hole, after = (pd.Period(f"2025-{m}") for m in ("09", "10", "11"))
+    if after in monthly.index:
+        monthly.loc[hole, "cpi"] = np.sqrt(monthly.cpi[before] * monthly.cpi[after])
+        monthly.loc[hole, "unemployment"] = (
+            monthly.unemployment[before] + monthly.unemployment[after]) / 2
+    return monthly
