@@ -1,0 +1,289 @@
+target,horizon,model,truth,predicted,months
+regime,12,B1_frequencies,Disinflationary expansion,Disinflationary expansion,0
+regime,12,B1_frequencies,Reflation,Disinflationary expansion,15
+regime,12,B1_frequencies,Stagflation,Disinflationary expansion,38
+regime,12,B1_frequencies,Slowdown,Disinflationary expansion,19
+regime,12,B1_frequencies,Disinflationary expansion,Reflation,0
+regime,12,B1_frequencies,Reflation,Reflation,0
+regime,12,B1_frequencies,Stagflation,Reflation,0
+regime,12,B1_frequencies,Slowdown,Reflation,0
+regime,12,B1_frequencies,Disinflationary expansion,Stagflation,146
+regime,12,B1_frequencies,Reflation,Stagflation,63
+regime,12,B1_frequencies,Stagflation,Stagflation,102
+regime,12,B1_frequencies,Slowdown,Stagflation,106
+regime,12,B1_frequencies,Disinflationary expansion,Slowdown,0
+regime,12,B1_frequencies,Reflation,Slowdown,0
+regime,12,B1_frequencies,Stagflation,Slowdown,0
+regime,12,B1_frequencies,Slowdown,Slowdown,0
+regime,12,B2_transitions,Disinflationary expansion,Disinflationary expansion,97
+regime,12,B2_transitions,Reflation,Disinflationary expansion,39
+regime,12,B2_transitions,Stagflation,Disinflationary expansion,36
+regime,12,B2_transitions,Slowdown,Disinflationary expansion,45
+regime,12,B2_transitions,Disinflationary expansion,Reflation,0
+regime,12,B2_transitions,Reflation,Reflation,0
+regime,12,B2_transitions,Stagflation,Reflation,0
+regime,12,B2_transitions,Slowdown,Reflation,11
+regime,12,B2_transitions,Disinflationary expansion,Stagflation,15
+regime,12,B2_transitions,Reflation,Stagflation,30
+regime,12,B2_transitions,Stagflation,Stagflation,100
+regime,12,B2_transitions,Slowdown,Stagflation,61
+regime,12,B2_transitions,Disinflationary expansion,Slowdown,34
+regime,12,B2_transitions,Reflation,Slowdown,9
+regime,12,B2_transitions,Stagflation,Slowdown,4
+regime,12,B2_transitions,Slowdown,Slowdown,8
+regime,12,E2_logit,Disinflationary expansion,Disinflationary expansion,53
+regime,12,E2_logit,Reflation,Disinflationary expansion,17
+regime,12,E2_logit,Stagflation,Disinflationary expansion,21
+regime,12,E2_logit,Slowdown,Disinflationary expansion,42
+regime,12,E2_logit,Disinflationary expansion,Reflation,31
+regime,12,E2_logit,Reflation,Reflation,29
+regime,12,E2_logit,Stagflation,Reflation,15
+regime,12,E2_logit,Slowdown,Reflation,32
+regime,12,E2_logit,Disinflationary expansion,Stagflation,0
+regime,12,E2_logit,Reflation,Stagflation,12
+regime,12,E2_logit,Stagflation,Stagflation,60
+regime,12,E2_logit,Slowdown,Stagflation,26
+regime,12,E2_logit,Disinflationary expansion,Slowdown,62
+regime,12,E2_logit,Reflation,Slowdown,20
+regime,12,E2_logit,Stagflation,Slowdown,44
+regime,12,E2_logit,Slowdown,Slowdown,25
+regime,12,ML1_logit_3,Disinflationary expansion,Disinflationary expansion,51
+regime,12,ML1_logit_3,Reflation,Disinflationary expansion,17
+regime,12,ML1_logit_3,Stagflation,Disinflationary expansion,32
+regime,12,ML1_logit_3,Slowdown,Disinflationary expansion,38
+regime,12,ML1_logit_3,Disinflationary expansion,Reflation,37
+regime,12,ML1_logit_3,Reflation,Reflation,15
+regime,12,ML1_logit_3,Stagflation,Reflation,8
+regime,12,ML1_logit_3,Slowdown,Reflation,32
+regime,12,ML1_logit_3,Disinflationary expansion,Stagflation,21
+regime,12,ML1_logit_3,Reflation,Stagflation,24
+regime,12,ML1_logit_3,Stagflation,Stagflation,75
+regime,12,ML1_logit_3,Slowdown,Stagflation,42
+regime,12,ML1_logit_3,Disinflationary expansion,Slowdown,37
+regime,12,ML1_logit_3,Reflation,Slowdown,22
+regime,12,ML1_logit_3,Stagflation,Slowdown,25
+regime,12,ML1_logit_3,Slowdown,Slowdown,13
+regime,12,ML1_logit_9,Disinflationary expansion,Disinflationary expansion,68
+regime,12,ML1_logit_9,Reflation,Disinflationary expansion,28
+regime,12,ML1_logit_9,Stagflation,Disinflationary expansion,21
+regime,12,ML1_logit_9,Slowdown,Disinflationary expansion,15
+regime,12,ML1_logit_9,Disinflationary expansion,Reflation,43
+regime,12,ML1_logit_9,Reflation,Reflation,15
+regime,12,ML1_logit_9,Stagflation,Reflation,12
+regime,12,ML1_logit_9,Slowdown,Reflation,28
+regime,12,ML1_logit_9,Disinflationary expansion,Stagflation,19
+regime,12,ML1_logit_9,Reflation,Stagflation,22
+regime,12,ML1_logit_9,Stagflation,Stagflation,103
+regime,12,ML1_logit_9,Slowdown,Stagflation,55
+regime,12,ML1_logit_9,Disinflationary expansion,Slowdown,16
+regime,12,ML1_logit_9,Reflation,Slowdown,13
+regime,12,ML1_logit_9,Stagflation,Slowdown,4
+regime,12,ML1_logit_9,Slowdown,Slowdown,27
+regime,12,ML2_pca_logit,Disinflationary expansion,Disinflationary expansion,58
+regime,12,ML2_pca_logit,Reflation,Disinflationary expansion,24
+regime,12,ML2_pca_logit,Stagflation,Disinflationary expansion,18
+regime,12,ML2_pca_logit,Slowdown,Disinflationary expansion,4
+regime,12,ML2_pca_logit,Disinflationary expansion,Reflation,74
+regime,12,ML2_pca_logit,Reflation,Reflation,17
+regime,12,ML2_pca_logit,Stagflation,Reflation,32
+regime,12,ML2_pca_logit,Slowdown,Reflation,38
+regime,12,ML2_pca_logit,Disinflationary expansion,Stagflation,5
+regime,12,ML2_pca_logit,Reflation,Stagflation,19
+regime,12,ML2_pca_logit,Stagflation,Stagflation,84
+regime,12,ML2_pca_logit,Slowdown,Stagflation,43
+regime,12,ML2_pca_logit,Disinflationary expansion,Slowdown,9
+regime,12,ML2_pca_logit,Reflation,Slowdown,18
+regime,12,ML2_pca_logit,Stagflation,Slowdown,6
+regime,12,ML2_pca_logit,Slowdown,Slowdown,40
+regime,12,ML3_pca_network,Disinflationary expansion,Disinflationary expansion,58
+regime,12,ML3_pca_network,Reflation,Disinflationary expansion,25
+regime,12,ML3_pca_network,Stagflation,Disinflationary expansion,19
+regime,12,ML3_pca_network,Slowdown,Disinflationary expansion,13
+regime,12,ML3_pca_network,Disinflationary expansion,Reflation,67
+regime,12,ML3_pca_network,Reflation,Reflation,17
+regime,12,ML3_pca_network,Stagflation,Reflation,21
+regime,12,ML3_pca_network,Slowdown,Reflation,28
+regime,12,ML3_pca_network,Disinflationary expansion,Stagflation,9
+regime,12,ML3_pca_network,Reflation,Stagflation,18
+regime,12,ML3_pca_network,Stagflation,Stagflation,93
+regime,12,ML3_pca_network,Slowdown,Stagflation,41
+regime,12,ML3_pca_network,Disinflationary expansion,Slowdown,12
+regime,12,ML3_pca_network,Reflation,Slowdown,18
+regime,12,ML3_pca_network,Stagflation,Slowdown,7
+regime,12,ML3_pca_network,Slowdown,Slowdown,43
+regime,6,B1_frequencies,Disinflationary expansion,Disinflationary expansion,5
+regime,6,B1_frequencies,Reflation,Disinflationary expansion,10
+regime,6,B1_frequencies,Stagflation,Disinflationary expansion,42
+regime,6,B1_frequencies,Slowdown,Disinflationary expansion,15
+regime,6,B1_frequencies,Disinflationary expansion,Reflation,0
+regime,6,B1_frequencies,Reflation,Reflation,0
+regime,6,B1_frequencies,Stagflation,Reflation,12
+regime,6,B1_frequencies,Slowdown,Reflation,0
+regime,6,B1_frequencies,Disinflationary expansion,Stagflation,142
+regime,6,B1_frequencies,Reflation,Stagflation,68
+regime,6,B1_frequencies,Stagflation,Stagflation,86
+regime,6,B1_frequencies,Slowdown,Stagflation,115
+regime,6,B1_frequencies,Disinflationary expansion,Slowdown,0
+regime,6,B1_frequencies,Reflation,Slowdown,0
+regime,6,B1_frequencies,Stagflation,Slowdown,0
+regime,6,B1_frequencies,Slowdown,Slowdown,0
+regime,6,B2_transitions,Disinflationary expansion,Disinflationary expansion,100
+regime,6,B2_transitions,Reflation,Disinflationary expansion,23
+regime,6,B2_transitions,Stagflation,Disinflationary expansion,1
+regime,6,B2_transitions,Slowdown,Disinflationary expansion,16
+regime,6,B2_transitions,Disinflationary expansion,Reflation,9
+regime,6,B2_transitions,Reflation,Reflation,32
+regime,6,B2_transitions,Stagflation,Reflation,39
+regime,6,B2_transitions,Slowdown,Reflation,2
+regime,6,B2_transitions,Disinflationary expansion,Stagflation,0
+regime,6,B2_transitions,Reflation,Stagflation,13
+regime,6,B2_transitions,Stagflation,Stagflation,80
+regime,6,B2_transitions,Slowdown,Stagflation,36
+regime,6,B2_transitions,Disinflationary expansion,Slowdown,38
+regime,6,B2_transitions,Reflation,Slowdown,10
+regime,6,B2_transitions,Stagflation,Slowdown,20
+regime,6,B2_transitions,Slowdown,Slowdown,76
+regime,6,E2_logit,Disinflationary expansion,Disinflationary expansion,87
+regime,6,E2_logit,Reflation,Disinflationary expansion,18
+regime,6,E2_logit,Stagflation,Disinflationary expansion,7
+regime,6,E2_logit,Slowdown,Disinflationary expansion,31
+regime,6,E2_logit,Disinflationary expansion,Reflation,31
+regime,6,E2_logit,Reflation,Reflation,39
+regime,6,E2_logit,Stagflation,Reflation,48
+regime,6,E2_logit,Slowdown,Reflation,13
+regime,6,E2_logit,Disinflationary expansion,Stagflation,0
+regime,6,E2_logit,Reflation,Stagflation,13
+regime,6,E2_logit,Stagflation,Stagflation,69
+regime,6,E2_logit,Slowdown,Stagflation,20
+regime,6,E2_logit,Disinflationary expansion,Slowdown,29
+regime,6,E2_logit,Reflation,Slowdown,8
+regime,6,E2_logit,Stagflation,Slowdown,16
+regime,6,E2_logit,Slowdown,Slowdown,66
+regime,6,ML1_logit_3,Disinflationary expansion,Disinflationary expansion,86
+regime,6,ML1_logit_3,Reflation,Disinflationary expansion,23
+regime,6,ML1_logit_3,Stagflation,Disinflationary expansion,5
+regime,6,ML1_logit_3,Slowdown,Disinflationary expansion,25
+regime,6,ML1_logit_3,Disinflationary expansion,Reflation,43
+regime,6,ML1_logit_3,Reflation,Reflation,29
+regime,6,ML1_logit_3,Stagflation,Reflation,48
+regime,6,ML1_logit_3,Slowdown,Reflation,15
+regime,6,ML1_logit_3,Disinflationary expansion,Stagflation,0
+regime,6,ML1_logit_3,Reflation,Stagflation,20
+regime,6,ML1_logit_3,Stagflation,Stagflation,71
+regime,6,ML1_logit_3,Slowdown,Stagflation,21
+regime,6,ML1_logit_3,Disinflationary expansion,Slowdown,18
+regime,6,ML1_logit_3,Reflation,Slowdown,6
+regime,6,ML1_logit_3,Stagflation,Slowdown,16
+regime,6,ML1_logit_3,Slowdown,Slowdown,69
+regime,6,ML1_logit_9,Disinflationary expansion,Disinflationary expansion,76
+regime,6,ML1_logit_9,Reflation,Disinflationary expansion,24
+regime,6,ML1_logit_9,Stagflation,Disinflationary expansion,20
+regime,6,ML1_logit_9,Slowdown,Disinflationary expansion,17
+regime,6,ML1_logit_9,Disinflationary expansion,Reflation,53
+regime,6,ML1_logit_9,Reflation,Reflation,31
+regime,6,ML1_logit_9,Stagflation,Reflation,29
+regime,6,ML1_logit_9,Slowdown,Reflation,19
+regime,6,ML1_logit_9,Disinflationary expansion,Stagflation,3
+regime,6,ML1_logit_9,Reflation,Stagflation,15
+regime,6,ML1_logit_9,Stagflation,Stagflation,86
+regime,6,ML1_logit_9,Slowdown,Stagflation,39
+regime,6,ML1_logit_9,Disinflationary expansion,Slowdown,15
+regime,6,ML1_logit_9,Reflation,Slowdown,8
+regime,6,ML1_logit_9,Stagflation,Slowdown,5
+regime,6,ML1_logit_9,Slowdown,Slowdown,55
+regime,6,ML2_pca_logit,Disinflationary expansion,Disinflationary expansion,65
+regime,6,ML2_pca_logit,Reflation,Disinflationary expansion,21
+regime,6,ML2_pca_logit,Stagflation,Disinflationary expansion,7
+regime,6,ML2_pca_logit,Slowdown,Disinflationary expansion,3
+regime,6,ML2_pca_logit,Disinflationary expansion,Reflation,69
+regime,6,ML2_pca_logit,Reflation,Reflation,37
+regime,6,ML2_pca_logit,Stagflation,Reflation,55
+regime,6,ML2_pca_logit,Slowdown,Reflation,30
+regime,6,ML2_pca_logit,Disinflationary expansion,Stagflation,0
+regime,6,ML2_pca_logit,Reflation,Stagflation,13
+regime,6,ML2_pca_logit,Stagflation,Stagflation,68
+regime,6,ML2_pca_logit,Slowdown,Stagflation,35
+regime,6,ML2_pca_logit,Disinflationary expansion,Slowdown,13
+regime,6,ML2_pca_logit,Reflation,Slowdown,7
+regime,6,ML2_pca_logit,Stagflation,Slowdown,10
+regime,6,ML2_pca_logit,Slowdown,Slowdown,62
+regime,6,ML3_pca_network,Disinflationary expansion,Disinflationary expansion,76
+regime,6,ML3_pca_network,Reflation,Disinflationary expansion,18
+regime,6,ML3_pca_network,Stagflation,Disinflationary expansion,9
+regime,6,ML3_pca_network,Slowdown,Disinflationary expansion,15
+regime,6,ML3_pca_network,Disinflationary expansion,Reflation,59
+regime,6,ML3_pca_network,Reflation,Reflation,41
+regime,6,ML3_pca_network,Stagflation,Reflation,49
+regime,6,ML3_pca_network,Slowdown,Reflation,22
+regime,6,ML3_pca_network,Disinflationary expansion,Stagflation,2
+regime,6,ML3_pca_network,Reflation,Stagflation,9
+regime,6,ML3_pca_network,Stagflation,Stagflation,71
+regime,6,ML3_pca_network,Slowdown,Stagflation,48
+regime,6,ML3_pca_network,Disinflationary expansion,Slowdown,10
+regime,6,ML3_pca_network,Reflation,Slowdown,10
+regime,6,ML3_pca_network,Stagflation,Slowdown,11
+regime,6,ML3_pca_network,Slowdown,Slowdown,45
+recession,12,B1_frequencies,0,0,434
+recession,12,B1_frequencies,1,0,36
+recession,12,B1_frequencies,0,1,0
+recession,12,B1_frequencies,1,1,0
+recession,12,B2_transitions,0,0,434
+recession,12,B2_transitions,1,0,36
+recession,12,B2_transitions,0,1,0
+recession,12,B2_transitions,1,1,0
+recession,12,E1_probit,0,0,420
+recession,12,E1_probit,1,0,36
+recession,12,E1_probit,0,1,14
+recession,12,E1_probit,1,1,0
+recession,12,E2_logit,0,0,417
+recession,12,E2_logit,1,0,36
+recession,12,E2_logit,0,1,17
+recession,12,E2_logit,1,1,0
+recession,12,ML1_logit_3,0,0,417
+recession,12,ML1_logit_3,1,0,36
+recession,12,ML1_logit_3,0,1,17
+recession,12,ML1_logit_3,1,1,0
+recession,12,ML1_logit_9,0,0,407
+recession,12,ML1_logit_9,1,0,34
+recession,12,ML1_logit_9,0,1,27
+recession,12,ML1_logit_9,1,1,2
+recession,12,ML2_pca_logit,0,0,419
+recession,12,ML2_pca_logit,1,0,36
+recession,12,ML2_pca_logit,0,1,15
+recession,12,ML2_pca_logit,1,1,0
+recession,12,ML3_pca_network,0,0,393
+recession,12,ML3_pca_network,1,0,32
+recession,12,ML3_pca_network,0,1,41
+recession,12,ML3_pca_network,1,1,4
+recession,6,B1_frequencies,0,0,440
+recession,6,B1_frequencies,1,0,36
+recession,6,B1_frequencies,0,1,0
+recession,6,B1_frequencies,1,1,0
+recession,6,B2_transitions,0,0,440
+recession,6,B2_transitions,1,0,36
+recession,6,B2_transitions,0,1,0
+recession,6,B2_transitions,1,1,0
+recession,6,E1_probit,0,0,432
+recession,6,E1_probit,1,0,36
+recession,6,E1_probit,0,1,8
+recession,6,E1_probit,1,1,0
+recession,6,E2_logit,0,0,432
+recession,6,E2_logit,1,0,36
+recession,6,E2_logit,0,1,8
+recession,6,E2_logit,1,1,0
+recession,6,ML1_logit_3,0,0,432
+recession,6,ML1_logit_3,1,0,36
+recession,6,ML1_logit_3,0,1,8
+recession,6,ML1_logit_3,1,1,0
+recession,6,ML1_logit_9,0,0,410
+recession,6,ML1_logit_9,1,0,33
+recession,6,ML1_logit_9,0,1,30
+recession,6,ML1_logit_9,1,1,3
+recession,6,ML2_pca_logit,0,0,429
+recession,6,ML2_pca_logit,1,0,36
+recession,6,ML2_pca_logit,0,1,11
+recession,6,ML2_pca_logit,1,1,0
+recession,6,ML3_pca_network,0,0,422
+recession,6,ML3_pca_network,1,0,25
+recession,6,ML3_pca_network,0,1,18
+recession,6,ML3_pca_network,1,1,11
