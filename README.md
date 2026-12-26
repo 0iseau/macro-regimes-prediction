@@ -37,6 +37,7 @@ pip install -r requirements.txt
 | 2. Clean | `python code/02_clean.py` | ~10 s | `data/processed/panel.csv` |
 | 3. Define regimes | `python code/03_regimes.py` | ~10 s | `data/processed/labels.csv`, `labels_known.csv` |
 | 4. Identify | `python code/04_identify.py` | ~3 min | `results/identify_*.csv` |
+| 5. Baselines | `python code/05_baselines.py` | ~15 s | `results/forecasts_*_baselines.csv` |
 
 ## Data: sources and licences
 

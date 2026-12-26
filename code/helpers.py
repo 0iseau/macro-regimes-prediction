@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import requests
+from sklearn.base import BaseEstimator, TransformerMixin
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -20,6 +21,9 @@ RAW = DATA / "raw"
 PROCESSED = DATA / "processed"
 RESULTS = ROOT / "results"
 FIGURES = ROOT / "figures"
+
+# Inputs of the forecasting models, columns of data/processed/panel.csv
+SMALL_SET = ["growth_gap", "inflation_gap", "term_spread"]
 
 # Months whose figures came out late because of a US government shutdown:
 # month t -> last month published at the end of t (instead of t-1).
@@ -92,3 +96,14 @@ def fill_october_2025(monthly: pd.DataFrame) -> pd.DataFrame:
         monthly.loc[hole, "unemployment"] = (
             monthly.unemployment[before] + monthly.unemployment[after]) / 2
     return monthly
+
+
+class Clip(TransformerMixin, BaseEstimator):
+    """Bring extreme values back to the 1% and 99% limits of the training data."""
+
+    def fit(self, inputs, outcome=None):
+        self.low_, self.high_ = np.quantile(np.asarray(inputs), [0.01, 0.99], axis=0)
+        return self
+
+    def transform(self, inputs):
+        return np.clip(np.asarray(inputs), self.low_, self.high_)
