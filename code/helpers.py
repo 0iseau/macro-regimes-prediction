@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 RAW = DATA / "raw"
 PROCESSED = DATA / "processed"
+RESULTS = ROOT / "results"
 FIGURES = ROOT / "figures"
 
 # Months whose figures came out late because of a US government shutdown:

@@ -1,0 +1,3 @@
+data,months,groups_chosen_max_6,simulations,simulations_with_false_groups,bic_gain,bic_gain_simulated_median,bic_gain_simulated_max,agreement_with_regimes,stability_1995_vs_full,stability_simulated_median,stability_simulated_max
+two_gaps,717,6,40,40,651.479631,175.529741,517.856142,0.197102,0.425769,0.412892,0.792975
+three_factors,704,6,40,37,792.238575,54.050547,434.165926,0.104553,0.485153,0.284609,0.593046

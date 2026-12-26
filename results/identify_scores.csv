@@ -1,0 +1,5 @@
+method,recession_found,recession_missed,wrong_alert_months,quiet_months,precision,recall,f1,runs_late,runs_aftermath,runs_isolated
+markov,24,12,54,392,0.307692,0.666667,0.421053,0,4,0
+markov_variance,30,6,90,356,0.250000,0.833333,0.384615,0,3,1
+sahm,26,10,62,384,0.295455,0.722222,0.419355,1,1,1
+logit,12,24,8,438,0.600000,0.333333,0.428571,1,0,0

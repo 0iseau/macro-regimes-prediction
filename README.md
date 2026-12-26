@@ -36,6 +36,7 @@ pip install -r requirements.txt
 | 1. Get the data | `python code/01_get_data.py` | ~20 s | `data/raw/` |
 | 2. Clean | `python code/02_clean.py` | ~10 s | `data/processed/panel.csv` |
 | 3. Define regimes | `python code/03_regimes.py` | ~10 s | `data/processed/labels.csv`, `labels_known.csv` |
+| 4. Identify | `python code/04_identify.py` | ~3 min | `results/identify_*.csv` |
 
 ## Data: sources and licences
 
