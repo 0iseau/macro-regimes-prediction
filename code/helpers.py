@@ -24,6 +24,8 @@ FIGURES = ROOT / "figures"
 
 # Inputs of the forecasting models, columns of data/processed/panel.csv
 SMALL_SET = ["growth_gap", "inflation_gap", "term_spread"]
+LARGE_SET = SMALL_SET + ["fed_funds_change", "sp500_change", "unemployment",
+                         "unemployment_change", "production_gap", "housing_change"]
 
 # Months whose figures came out late because of a US government shutdown:
 # month t -> last month published at the end of t (instead of t-1).

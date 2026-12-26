@@ -26,6 +26,7 @@ from typing import Callable
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from sklearn.linear_model import LogisticRegression
 
 from helpers import PROCESSED, read_monthly
@@ -80,49 +81,87 @@ def training_pairs(panel: pd.DataFrame, outcomes: pd.Series,
     return panel.loc[months], pd.Series(outcomes[months + horizon].to_numpy(), index=months)
 
 
+def with_floor(table: pd.DataFrame) -> pd.DataFrame:
+    """No probability under 0.1%, and a total of 1."""
+    table = table.clip(lower=FLOOR)
+    return table.div(table.sum(axis=1), axis=0)
+
+
+def one_year(models: dict[str, Model], target: str, horizon: int, year: int,
+             panel: pd.DataFrame, known: pd.DataFrame,
+             recession: pd.Series) -> dict[str, list]:
+    """Train every model in January and forecast from each month of the year.
+
+    A model may also give its chosen `settings`, and the forecasts of its
+    `members` when it is an average of several networks.
+    """
+    classes, january = CLASSES[target], pd.Period(f"{year}-01")
+    inputs, outcome = training_pairs(
+        panel, known_outcomes(target, january, known, recession), horizon)
+    facts = EXPECTED.get((target, horizon, str(january)))
+    if facts and facts != (len(outcome), str(outcome.index[-1] + horizon)):
+        raise ValueError(f"wrong training set: {target}, {horizon}, {january}")
+
+    now = panel.loc[january:pd.Period(f"{year}-12")]
+    out = {"forecasts": [], "settings": [], "members": []}
+    for name, train in models.items():
+        predict = train(inputs, outcome, classes, horizon + DELAY[target])
+        table = with_floor(predict(now)[classes])
+        table.insert(0, "horizon", horizon)
+        table.insert(1, "model", name)
+        table.insert(2, "target_month", now.index + horizon)
+        out["forecasts"].append(table)
+        if hasattr(predict, "settings"):
+            out["settings"].append(pd.DataFrame(
+                [{"horizon": horizon, "refit": january, "model": name, **predict.settings}]))
+        if hasattr(predict, "members"):
+            for seed, member in enumerate(predict.members(now)):
+                member = with_floor(member[classes])
+                member.insert(0, "horizon", horizon)
+                member.insert(1, "seed", seed)
+                out["members"].append(member)
+    return out
+
+
 def forecast(models: dict[str, Model], target: str, panel: pd.DataFrame,
-             known: pd.DataFrame, recession: pd.Series) -> pd.DataFrame:
+             known: pd.DataFrame, recession: pd.Series, years: range | None = None,
+             jobs: int = 1) -> dict[str, pd.DataFrame]:
     """Probabilities of every model at every origin, for both horizons."""
-    classes, tables = CLASSES[target], []
-    for horizon in HORIZONS:
-        for year in range(FIRST_ORIGIN.year, panel.index[-1].year + 1):
-            january = pd.Period(f"{year}-01")
-            inputs, outcome = training_pairs(
-                panel, known_outcomes(target, january, known, recession), horizon)
-            facts = EXPECTED.get((target, horizon, str(january)))
-            if facts and facts != (len(outcome), str(outcome.index[-1] + horizon)):
-                raise ValueError(f"wrong training set: {target}, {horizon}, {january}")
-            now = panel.loc[january:pd.Period(f"{year}-12")]
-            for name, train in models.items():
-                table = train(inputs, outcome, classes, horizon + DELAY[target])(now)
-                table = table[classes].clip(lower=FLOOR)
-                table = table.div(table.sum(axis=1), axis=0)
-                table.insert(0, "horizon", horizon)
-                table.insert(1, "model", name)
-                table.insert(2, "target_month", now.index + horizon)
-                tables.append(table)
-    result = pd.concat(tables).rename_axis("origin").reset_index()
-    check(result, classes, len(models), panel.index[-1])
-    return result
+    years = years or range(FIRST_ORIGIN.year, panel.index[-1].year + 1)
+    parts = Parallel(n_jobs=jobs)(
+        delayed(one_year)(models, target, horizon, year, panel, known, recession)
+        for horizon in HORIZONS for year in years)
+    tables = {}
+    for key in ("forecasts", "settings", "members"):
+        rows = [table for part in parts for table in part[key]]
+        if rows:
+            tables[key] = pd.concat(rows)
+    for key in tables.keys() & {"forecasts", "members"}:
+        tables[key] = tables[key].rename_axis("origin").reset_index()
+    months = ((panel.index >= pd.Period(f"{years[0]}-01"))
+              & (panel.index <= pd.Period(f"{years[-1]}-12"))).sum()
+    check(tables["forecasts"], CLASSES[target], len(models) * len(HORIZONS) * months)
+    return tables
 
 
-def check(result: pd.DataFrame, classes: list, models: int, last: pd.Period) -> None:
+def check(result: pd.DataFrame, classes: list, expected: int) -> None:
     """Valid probabilities, and the same months for every model."""
     values = result[classes].to_numpy()
     if np.isnan(values).any() or (values < 0).any() or not np.allclose(values.sum(1), 1):
         raise ValueError("invalid probabilities")
-    expected = models * len(HORIZONS) * ((last - FIRST_ORIGIN).n + 1)
     if len(result) != expected or result.duplicated(["origin", "horizon", "model"]).any():
         raise ValueError("a forecast is missing or repeated")
 
 
 def check_no_future(models: dict[str, Model], target: str, result: pd.DataFrame,
                     panel: pd.DataFrame, known: pd.DataFrame, recession: pd.Series,
-                    dates: tuple = ("1996-01", "2008-09", "2020-04")) -> None:
-    """Delete what was not published at a date and forecast again: the
-    forecasts made until then must not move."""
+                    dates: tuple = ("1996-01", "2008-09", "2020-04"),
+                    jobs: int = 1) -> None:
+    """Delete what was not published at a date and forecast again from that
+    year: the forecasts made until the date must not move."""
     for date in map(pd.Period, dates):
-        old = forecast(models, target, panel.loc[:date],
-                       known.loc[:, known.columns <= date], recession.loc[:date - DELAY["recession"]])
-        same = result[result.origin <= date].reset_index(drop=True)
-        pd.testing.assert_frame_equal(old, same)
+        old = forecast(models, target, panel.loc[:date], known.loc[:, known.columns <= date],
+                       recession.loc[:date - DELAY["recession"]],
+                       years=range(date.year, date.year + 1), jobs=jobs)["forecasts"]
+        same = result[(result.origin <= date) & (result.origin >= pd.Period(f"{date.year}-01"))]
+        pd.testing.assert_frame_equal(old, same.reset_index(drop=True))

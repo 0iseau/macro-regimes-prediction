@@ -38,6 +38,11 @@ pip install -r requirements.txt
 | 3. Define regimes | `python code/03_regimes.py` | ~10 s | `data/processed/labels.csv`, `labels_known.csv` |
 | 4. Identify | `python code/04_identify.py` | ~3 min | `results/identify_*.csv` |
 | 5. Baselines | `python code/05_baselines.py` | ~15 s | `results/forecasts_*_baselines.csv` |
+| 6. ML models | `python code/06_models.py` | ~3 min on 8 cores | `results/forecasts_*_ml.csv`, `settings_*.csv`, `networks_*.csv` |
+
+The saved results were made with Python 3.12.10, numpy 2.5.5, scipy 1.18.1,
+pandas 3.1.2, scikit-learn 1.10.0, statsmodels 0.15.0. With other versions, the neural
+network can differ in some years; the other models do not.
 
 ## Data: sources and licences
 

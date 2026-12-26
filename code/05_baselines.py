@@ -141,7 +141,7 @@ def main() -> None:
     RESULTS.mkdir(exist_ok=True)
     options = {"index": False, "float_format": "%.6f", "lineterminator": "\n"}
     for target, models in MODELS.items():
-        result = forecast(models, target, panel, known, recession)
+        result = forecast(models, target, panel, known, recession)["forecasts"]
         check_no_future(models, target, result, panel, known, recession)
         result.to_csv(RESULTS / f"forecasts_{target}_baselines.csv", **options)
         print(f"{target}: {len(models)} models, {len(result)} forecasts, "
