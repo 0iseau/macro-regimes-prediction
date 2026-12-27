@@ -3,19 +3,23 @@
   1. scores of the models
   2. robustness of the third question
 
-Input:  results/ (stages 7 and 8)
+It also computes the numbers of the text that no other stage saves.
+
+Input:  data/ and results/ (stages 1 to 8)
 Output: paper/tables/*.tex
+        results/text_numbers.csv
 
     python code/10_tables.py
 
-Assisted with Claude code for formatting.
+Written with the help of Claude Code, which was also asked to format the tables.
 """
 
 from __future__ import annotations
 
 import pandas as pd
 
-from helpers import RESULTS, ROOT
+from helpers import (PROCESSED, RAW, RESULTS, ROOT, read_monthly, read_vintages,
+                     yearly_change)
 
 TABLES = ROOT / "paper" / "tables"
 
@@ -96,11 +100,46 @@ def robustness(table: pd.DataFrame) -> None:
         r"What changes" + r" & Diff. & 95\% margin & $p$" * 2 + r" \\"], rows)
 
 
+def text_numbers() -> pd.Series:
+    """Numbers quoted in the text of the paper and saved nowhere else."""
+    jobs = read_vintages("payrolls")
+    result = {}
+    # Jobs lost from December 2007 to September 2008, in millions
+    for name, version in (("october_2008", jobs[pd.Period("2008-10")]),
+                          ("today", jobs.iloc[:, -1])):
+        result[f"jobs_lost_2008_{name}"] = (version["2007-12"] - version["2008-09"]) / 1000
+
+    growth = yearly_change(read_monthly(RAW / "monthly.csv").payrolls).rolling(3).mean()
+    for month in ("1974-01", "2026-09"):
+        result[f"median_job_growth_{month}"] = growth.rolling(120).median()[month]
+
+    # Months of high inflation from 1986 to 1999: share, and probability given
+    high = ["Reflation", "Stagflation"]
+    labels = read_monthly(PROCESSED / "labels.csv")
+    result["high_inflation_share"] = labels.regime["1986-01":"1999-12"].isin(high).mean()
+    forecasts = pd.read_csv(RESULTS / "forecasts_regime_ml.csv").query(
+        "horizon == 12 and '1986-01' <= target_month <= '1999-12'")
+    for model, table in forecasts.groupby("model"):
+        result[f"high_inflation_probability_{model}"] = table[high].sum(axis=1).mean()
+
+    # False alerts in the 24 months after a recession
+    signals = read_monthly(RESULTS / "identify_signals.csv")
+    after = signals.recession.shift().rolling(24, min_periods=1).max() == 1
+    for method, limit in (("markov", 0.5), ("sahm", 0.5)):
+        false = (signals[method].round(9) >= limit) & (signals.recession == 0)
+        result[f"false_alerts_{method}"] = false.sum()
+        result[f"false_alerts_after_recession_{method}"] = (false & after).sum()
+    return pd.Series(result, name="value").rename_axis("number")
+
+
 def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     print("Tables:")
     scores(pd.read_csv(RESULTS / "evaluate_scores.csv"))
     robustness(pd.read_csv(RESULTS / "robustness_questions.csv"))
+    numbers = text_numbers()
+    numbers.to_csv(RESULTS / "text_numbers.csv", float_format="%.4f", lineterminator="\n")
+    print(numbers.round(3).to_string())
 
 
 if __name__ == "__main__":

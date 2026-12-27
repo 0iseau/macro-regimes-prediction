@@ -18,8 +18,8 @@ Output: data/processed/labels.csv         final and first regimes, recessions
 
     python code/03_regimes.py
 
-Claude Code was asked to check implementation of the regime rule, the
-confidence levels and the three versions.
+Written with the help of Claude Code, which was also asked to check the
+implementation of the regime rule, the confidence levels and the three versions.
 """
 
 from __future__ import annotations

@@ -10,8 +10,8 @@ Output: data/processed/panel.csv    one row per month, 1968-02 to 2026-09
 
     python code/02_clean.py
 
-Claude Code was asked to apply the cleaning rules chosen and check for
-look-ahead bias.
+Written with the help of Claude Code, which was also asked to apply the cleaning rules
+chosen and check for look-ahead bias.
 """
 
 from __future__ import annotations

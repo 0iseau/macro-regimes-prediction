@@ -11,7 +11,8 @@ Output: data/raw/monthly.csv            one row per month, one column per series
 
     python code/01_get_data.py
 
-Claude Code was asked to check and freeze the series chosen.
+Written with the help of Claude Code, which was also asked to check and freeze the
+series chosen.
 """
 
 from __future__ import annotations

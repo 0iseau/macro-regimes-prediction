@@ -10,7 +10,7 @@ Output: figures/*.pdf and figures/*.png
 
     python code/09_figures.py
 
-Helped by Claude code to personnalize the figures.
+Written with the help of Claude Code, which was also asked to personalize the figures.
 """
 
 from __future__ import annotations

@@ -12,7 +12,7 @@ Added after the scores were known:
   - effect of the penalty and of the extra variables
   - without each block of 36 months in turn
 
-In test 1, two answers on regimes depend on chance: read them with caution.
+In test 1, two answers on regimes change: read them with caution.
 
 Input:  data/ and results/ (stages 1 to 6)
 Output: results/robustness_questions.csv   the three questions, tests 1 to 4
@@ -22,8 +22,8 @@ Output: results/robustness_questions.csv   the three questions, tests 1 to 4
 
     python code/08_robustness.py
 
-Claude code was asked to control the implementation of the robustness tests and
-check the saved files.
+Written with the help of Claude Code, which was also asked to control the
+implementation of the robustness tests and check the saved files.
 """
 
 from __future__ import annotations

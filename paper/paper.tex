@@ -10,7 +10,7 @@
 % The class is made for SIAM's own paper size: centre the text on the page
 \hoffset=0.65in
 \emergencystretch=1.5em
-% Points that the author still has to complete
+
 
 \headers{US macroeconomic regimes}{D. Al Fallouji}
 \title{US Macroeconomic Regimes: Does Machine Learning Beat Classical Econometrics?}
@@ -85,7 +85,7 @@ at the results of the models.
 Our main finding is that neither approach clearly wins. For the four regimes, machine
 learning makes smaller errors than the econometric model 12 months ahead, but the difference
 is too uncertain to draw a conclusion, and no model clearly beats a guess of 25\% for each
-regime. For recessions, machine learning does not beat the probit, a simple model that turns
+regime. For recessions 12 months ahead, machine learning does not beat the probit, a simple model that turns
 the yield curve into a probability of recession. Both approaches also predicted
 a recession for 2024 that did not come.
 
@@ -195,7 +195,7 @@ growth.
 
 The econometric models use few variables and no penalty. The \emph{probit}, the classical reference for
 recessions, turns the yield curve $s$ into a probability of recession, $P(\text{recession} \mid s) = \Phi(a + b\,s)$, where $\Phi$
-is the distribution function of the normal law. The \emph{logit}, or logistic regression, does the same with
+is the cumulative distribution function of the standard normal distribution. The \emph{logit}, or logistic regression, does the same with
 several variables and several outcomes, here with employment, prices and the yield curve. For a regime $k$ and
 variables $x$, it gives
 \begin{equation}
@@ -205,7 +205,7 @@ which is the softmax function. The coefficients $w$ and $b$ are those that give 
 what really happened in the past (maximum likelihood).
 
 The \emph{penalised logit} is our main machine learning model. It is the same logit, with
-three or nine variables, but it adds a cost for large coefficients:
+three or nine variables (listed in subsection~\ref{sec:sources}), but it adds a cost for large coefficients:
 \begin{equation}
   \min_{w,b} \; -\sum_{i} \log P(y_i \mid x_i) + \frac{\lambda}{2} \lVert w \rVert^2 .
 \end{equation}
@@ -222,6 +222,10 @@ the same factors, the difference between them shows whether non-linearity helps.
 These models have settings to choose: the penalty (six values from 0.01 to 1000), the number
 of factors (2, 3 or 5) and the size of the network. Every January, we predict four past blocks of 24 months, each time using only earlier data, and we keep the
 settings with the smallest error. These blocks are our validation data.
+
+The course also covers decision trees and recurrent networks such as the LSTM. We left them out because our three
+questions do not need them, and because such flexible models learn from many examples, while our data only
+contain 54 separate periods and eight recessions.
 
 \subsection{Rules of the test}
 We test the models as if we were in the past. A random split between training and test data would not work
@@ -349,7 +353,9 @@ current one, which is slightly revised. This is a small limit of our test.
 \subsection{Final table and checks}
 The final table has 704 months and nine variables without missing values. It starts in February 1968,
 because this is the first date for which we have the housing figures of the time, and it ends in September
-2026. The regimes themselves are defined since 1967. Each regime has three versions: the first published
+2026. These months cover very different situations: the unemployment rate goes from 3.4\% to 14.8\%, with an
+average of 5.9\%, and the yield curve goes from $-3.5$ to $+4.1$ points, with an average of 1.3. The regimes
+themselves are defined since 1967. Each regime has three versions: the first published
 one, the one known each January, which the models learn from, and the final one, which we use to score them.
 The first and final versions differ in 11\% of the months.
 
@@ -362,9 +368,9 @@ table.
 The project is written in Python and has one script for each stage: getting the data, cleaning,
 defining the regimes, identifying recessions, simple forecasts, machine learning models,
 evaluation, robustness, figures and tables. Each script reads saved files and saves its own
-results, so it can be run alone. Code used in several stages is imported and never copied, mostly from two shared modules. We
+results, so it can be run alone. Most of the code used in several stages is in two shared modules. We
 use scikit-learn for the logit, PCA and the neural network, statsmodels for the probit and the
-Markov-switching model, and pandas for the data. Everything runs in about ten minutes on a laptop
+Markov-switching model, and pandas for the data. Everything runs in 10 to 15 minutes on a laptop
 with eight cores, without a graphics card.
 
 To make the results reproducible, we fix the random numbers and freeze the data: the first script
@@ -373,8 +379,7 @@ versions of the libraries, the neural network can give different probabilities i
 other models do not change.
 
 We also test the code itself. The scripts check that probabilities sum to one, that no model
-learns from an outcome that was not yet known, and that scores match cases computed by hand. To
-test the evaluation script, we added 12 errors on purpose, and the checks found all of them. Every
+learns from an outcome that was not yet known, and that scores match cases computed by hand. Every
 figure and table of this paper is produced by the code.
 
 \section{Results}
@@ -391,12 +396,13 @@ years after a recession. The logit is more careful and finds only 12, with 8 fal
 recessions, we cannot say which method is best.
 
 These methods are useful because official dates come late. The recession that started in January
-2008 was only announced in December of that year, while the Markov-switching model gave its first
-alert three months after the start and the Sahm rule two months after.
+2008 was only announced in December of that year. The Markov-switching model gave its first alert
+three months after the start and the Sahm rule, with today's unemployment figures, two months after. The logit
+only reacted in December, like the NBER.
 
 Clustering does not find our four regimes. Its groups
-agree little with them (adjusted Rand index of 0.20 and 0.10 in two versions, where 1 is a perfect
-match). The BIC prefers six groups, the maximum that we allowed, but
+agree little with them (adjusted Rand index of 0.20 with the gaps of employment and prices, and 0.10 with three PCA
+factors, where 1 is a perfect match). The BIC prefers six groups, the maximum that we allowed, but
 it also finds groups in simulated data that contain none. We therefore see our regimes as a simple
 economic grid that we chose, not as something that the data discovered.
 
@@ -407,7 +413,8 @@ of error of this difference goes from $-0.224$ to $+0.137$ and includes zero, so
 to chance. The
 classical logit has the largest error, 1.627. It fitted the past well, with an error of 0.887 on the
 data used for training, but this did not help it to predict the future. This problem is called
-overfitting: the model learns details of the past that do not repeat.
+overfitting: the model learns details of the past that do not repeat. All the trained models have this
+problem, but the gap between past and future is the largest for this one.
 
 \begin{figure}[t]
   \centering
@@ -420,13 +427,13 @@ overfitting: the model learns details of the past that do not repeat.
 Our main model, the penalised logit with nine variables, has an accuracy of 44\%, which is close to the 42\% of the naive forecast that only looks at what usually follows
 the current regime. Its log loss
 (1.391) is not better than an even guess either. One reason is that the model is sometimes too
-confident: when it gives more than 80\% to a regime, it is right in only 48\% of the cases. The confusion matrix also shows that it does not recognise all regimes
+confident: when it gives more than 80\% to a regime, it is right in only 15 of 31 cases (48\%). The confusion matrix also shows that it does not recognise all regimes
 equally well. It finds 74\% of the months of stagflation, but only 22\% of the slowdowns and 19\% of the
 reflations. Among the 125 months of slowdown, 55 are predicted as stagflation, so the model often finds the low
 growth but expects too much inflation.
 
 \Cref{tab:scores} gives all scores. Six months ahead, the errors on the regimes are smaller, but the
-best forecast is this same naive forecast (1.120).
+best forecast is the naive one that looks at the usual next regime (1.120).
 For recessions, the neural network has the smallest error at six months (0.239), but the answers to
 our three questions remain unclear at this horizon too.
 
@@ -521,7 +528,7 @@ answers also change for the regimes in this test: nine variables beat three ($p 
 network loses to the logit ($p = 0.018$). We read them with caution, because they appear only in this test
 and the first one is no longer significant with blocks of 24 months ($p = 0.08$). The other three tests do not change any conclusion.
 
-We also ran three other tests. Adding the corporate credit spread does not bring a significant gain
+We also ran three other tests. Adding the corporate credit spread, with forecasts made since 1990, does not bring a significant gain
 ($p = 0.50$ for the regimes and $0.41$ for recessions). In a test added after seeing
 the main results, PCA with a logit and
 the neural network use only three variables. They do not beat an even guess on the regimes (1.479 and 1.572 against 1.386), or the
@@ -556,10 +563,10 @@ countries, which would give more recessions and more changes of regime to learn 
 \section{Declaration of tools used}\leavevmode\par\bigskip
 \noindent\textbf{AI tools.} Claude Code took part in the following tasks:
 \begin{itemize}
-\item \textbf{Methodology:} discussing and reviewing methods, project planning.
-\item \textbf{Code:} assisting with writing, debugging and reviewing scripts. The first lines of each file
-describe the tasks assigned to the tool.
-\item \textbf{Paper:} assisting with drafting and reviewing the text, figures, tables.
+\item \textbf{Methodology:} discussing and reviewing methods, literature search, project planning.
+\item \textbf{Code:} writing, debugging and reviewing scripts, based on the author's choices. The first
+lines of each file describe the tasks assigned to the tool.
+\item \textbf{Paper:} drafting and reviewing the text, figures, tables, based on the author's instructions.
 \end{itemize}
 No other AI tool was used. The author made the methodological choices and the decisions, reviewed and
 validated the work at each stage, and is responsible for the results and for all the content.

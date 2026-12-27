@@ -15,8 +15,9 @@ Output: results/forecasts_<target>_ml.csv   probabilities
 
     python code/06_models.py
 
-Claude code was asked to check the implementation of the three models, the tuning and 
-the saved files. Also asked for optimization and parallelization of the code.
+Written with the help of Claude Code, which was also asked to check the
+implementation of the three models, the tuning and the saved files. Also asked
+for optimization and parallelization of the code.
 """
 
 from __future__ import annotations

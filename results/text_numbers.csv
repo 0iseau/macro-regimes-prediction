@@ -1,0 +1,14 @@
+number,value
+jobs_lost_2008_october_2008,0.7600
+jobs_lost_2008_today,1.6350
+median_job_growth_1974-01,3.3268
+median_job_growth_2026-09,1.4499
+high_inflation_share,0.2083
+high_inflation_probability_ML1_logit_3,0.4536
+high_inflation_probability_ML1_logit_9,0.5675
+high_inflation_probability_ML2_pca_logit,0.6156
+high_inflation_probability_ML3_pca_network,0.6697
+false_alerts_markov,54.0000
+false_alerts_after_recession_markov,50.0000
+false_alerts_sahm,62.0000
+false_alerts_after_recession_sahm,59.0000

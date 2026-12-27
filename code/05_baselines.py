@@ -14,8 +14,8 @@ Output: results/forecasts_<target>_baselines.csv
 
     python code/05_baselines.py
 
-Claude Code was asked to review, optimize and check the baselines and the probit 
-coefficients.
+Written with the help of Claude Code, which was also asked to review, optimize and
+check the baselines and the probit coefficients.
 """
 
 from __future__ import annotations

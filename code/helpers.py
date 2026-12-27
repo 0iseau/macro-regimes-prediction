@@ -1,7 +1,7 @@
 """Functions shared by several stages: paths, downloads, file reading, late
 publications and the gap that measures growth and inflation.
 
-Helped by Claude code to ensure consistency and maximize reusability.
+Written with the help of Claude Code, to ensure consistency and maximize reusability.
 """
 
 from __future__ import annotations

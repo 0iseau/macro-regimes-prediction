@@ -1,4 +1,4 @@
-"""Rules of the test, shared by stages 5 and 6.
+"""Rules of the test, shared by stages 5 to 8.
 
   - One forecast each month since January 1985, 6 and 12 months ahead.
   - Models are trained again every January, on outcomes known at that date.
@@ -7,7 +7,7 @@
 
 `wait` is the number of months before an outcome is known.
 
-Corrected and optimized by Claude code.
+Written, corrected and optimized with the help of Claude Code.
 """
 
 from __future__ import annotations
