@@ -4,7 +4,8 @@ Danny Al Fallouji, Advanced Data Analytics 2026, HEC Lausanne
 
 Does machine learning identify and predict US macroeconomic regimes better than
 classical econometric models? We predict four regimes and official recessions,
-12 months ahead. The paper is in [`paper/paper.pdf`](paper/paper.pdf).
+12 months ahead. The paper is in [`paper/paper.pdf`](paper/paper.pdf) and the video
+presentation in [`recording.mp4`](recording.mp4).
 
 | | Inflation low | Inflation high |
 |---|---|---|
