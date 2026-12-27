@@ -15,6 +15,8 @@ Output (data/raw/):
                         2008-09 holds the numbers known in September 2008
 Output (data/):
   checksums.csv         fingerprint of each frozen table, to detect changes
+  open_data.csv         the series that may be shared freely (US government
+                        and NBER), so that they can be read on GitHub
 
     python code/01_get_data.py
 
@@ -38,6 +40,7 @@ FIRST_MONTH = "1950-01"
 LAST_MONTH = "2026-09"      # last month of data used
 LAST_VINTAGE = "2026-11"    # last publication month used
 LAST_ROW = "2026-10"        # last month inside that vintage
+OPEN = ["cpi", "rate_10y", "rate_3m", "fed_funds", "credit_spread", "recession"]
 
 PHILLY = ("https://www.philadelphiafed.org/-/media/FRBP/Assets/Surveys-And-Data/"
           "real-time-data/data-files/xlsx/{}.xlsx")
@@ -231,6 +234,12 @@ def save(tables: dict[str, pd.DataFrame]) -> bool:
     return same
 
 
+def save_open_data() -> None:
+    """Copy the series free of rights from the saved table to the repository."""
+    monthly = pd.read_csv(RAW / "monthly.csv", index_col="month", dtype=str)
+    monthly[OPEN].to_csv(DATA / "open_data.csv", lineterminator="\n")
+
+
 def main() -> int:
     DOWNLOADS.mkdir(parents=True, exist_ok=True)
     print(f"Downloading to {DOWNLOADS}")
@@ -264,7 +273,9 @@ def main() -> int:
     for name, table in tables.items():
         if name != "monthly":
             print(f"{name}: {table.shape[1]} vintages, {table.columns[0]} to {table.columns[-1]}")
-    return 0 if save(tables) else 1
+    same = save(tables)
+    save_open_data()
+    return 0 if same else 1
 
 
 if __name__ == "__main__":

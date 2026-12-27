@@ -1,0 +1,28 @@
+test,target,question,model,rival,difference,low,high,p_holm,p_24_holm,beats_best_naive,brier_difference,brier_p_holm,verdict
+1. jobs and production,recession,ML vs econometrics,ML1_logit_9,E1_probit,0.063357,0.015584,0.115051,0.027594,0.022795,True,0.020194,0.058788,loses
+2. median of whole past,recession,ML vs econometrics,ML1_logit_9,E1_probit,0.023599,-0.025464,0.067196,0.940612,0.958608,True,0.014130,0.011998,inconclusive
+3. without 2020-2021,recession,ML vs econometrics,ML1_logit_9,E1_probit,0.060859,0.000139,0.136805,0.148770,0.124775,True,0.023324,0.004799,inconclusive
+main,recession,ML vs econometrics,ML1_logit_9,E1_probit,0.054665,0.002915,0.107351,0.110378,0.091182,True,0.021736,0.005999,inconclusive
+1. jobs and production,recession,information,ML1_logit_9,ML1_logit_3,0.023330,-0.016528,0.062580,0.499100,0.572685,True,0.010703,0.096781,inconclusive
+2. median of whole past,recession,information,ML1_logit_9,ML1_logit_3,-0.008849,-0.047518,0.029895,1.000000,1.000000,True,0.005522,0.723855,inconclusive
+3. without 2020-2021,recession,information,ML1_logit_9,ML1_logit_3,0.027201,-0.028492,0.103249,0.874225,0.894221,True,0.014737,0.256749,inconclusive
+main,recession,information,ML1_logit_9,ML1_logit_3,0.024684,-0.025409,0.079792,0.709458,0.747051,True,0.014157,0.127974,inconclusive
+1. jobs and production,recession,non-linearity,ML3_pca_network,ML2_pca_logit,0.021125,-0.032474,0.084683,0.513497,0.572685,False,0.012697,0.123975,inconclusive
+2. median of whole past,recession,non-linearity,ML3_pca_network,ML2_pca_logit,0.000756,-0.040523,0.049145,1.000000,1.000000,True,0.001590,0.769446,inconclusive
+3. without 2020-2021,recession,non-linearity,ML3_pca_network,ML2_pca_logit,-0.003258,-0.062250,0.068650,0.874225,0.894221,True,0.007261,0.652270,inconclusive
+main,recession,non-linearity,ML3_pca_network,ML2_pca_logit,0.000785,-0.054185,0.068480,0.950210,0.979804,True,0.008555,0.556689,inconclusive
+1. jobs and production,regime,ML vs econometrics,ML1_logit_9,E2_logit,-0.257720,-0.441053,-0.093109,0.004799,0.025195,False,-0.082701,0.028794,"beats its rival, not the naive forecasts"
+2. median of whole past,regime,ML vs econometrics,ML1_logit_9,E2_logit,-0.021291,-0.198548,0.158860,0.809838,0.789042,False,-0.009411,0.949410,inconclusive
+3. without 2020-2021,regime,ML vs econometrics,ML1_logit_9,E2_logit,-0.242502,-0.499905,0.013823,0.178764,0.172765,True,-0.097544,0.124775,inconclusive
+4. first labels,regime,ML vs econometrics,ML1_logit_9,E2_logit,-0.194400,-0.455610,0.077044,0.295141,0.279144,False,-0.074082,0.278344,inconclusive
+main,regime,ML vs econometrics,ML1_logit_9,E2_logit,-0.235372,-0.473696,0.014757,0.189562,0.182364,False,-0.089523,0.154769,inconclusive
+1. jobs and production,regime,information,ML1_logit_9,ML1_logit_3,-0.111492,-0.232598,-0.001386,0.047590,0.078384,False,-0.059075,0.042392,"beats its rival, not the naive forecasts"
+2. median of whole past,regime,information,ML1_logit_9,ML1_logit_3,-0.057529,-0.181071,0.067729,0.685463,0.722256,False,-0.014868,0.949410,inconclusive
+3. without 2020-2021,regime,information,ML1_logit_9,ML1_logit_3,-0.115055,-0.269248,0.053640,0.298340,0.261548,True,-0.065048,0.124775,inconclusive
+4. first labels,regime,information,ML1_logit_9,ML1_logit_3,-0.012162,-0.174680,0.170198,0.867027,0.882224,False,-0.028572,0.393921,inconclusive
+main,regime,information,ML1_logit_9,ML1_logit_3,-0.071298,-0.237720,0.102124,0.417117,0.425915,False,-0.051710,0.277544,inconclusive
+1. jobs and production,regime,non-linearity,ML3_pca_network,ML2_pca_logit,0.111085,0.028361,0.194994,0.017596,0.025195,False,0.058731,0.020396,loses
+2. median of whole past,regime,non-linearity,ML3_pca_network,ML2_pca_logit,0.122448,0.008446,0.243045,0.119976,0.142771,False,0.040054,0.251950,inconclusive
+3. without 2020-2021,regime,non-linearity,ML3_pca_network,ML2_pca_logit,0.102898,-0.028561,0.266164,0.298340,0.261548,False,0.029941,0.322336,inconclusive
+4. first labels,regime,non-linearity,ML3_pca_network,ML2_pca_logit,0.132225,-0.006453,0.291718,0.187163,0.158368,False,0.037980,0.279944,inconclusive
+main,regime,non-linearity,ML3_pca_network,ML2_pca_logit,0.097084,-0.024353,0.253672,0.293541,0.261548,False,0.033471,0.277544,inconclusive

@@ -1,0 +1,9 @@
+test,target,model,rival,months,loss_model,loss_rival,difference,low,high,p
+penalty,regime,ML1_logit_3,E2_logit,489,1.462474,1.626548,-0.164074,-0.349256,-0.008730,0.036793
+extra variables,regime,ML1_logit_9,ML1_logit_3,489,1.391176,1.462474,-0.071298,-0.237720,0.102124,0.417117
+6. three variables,regime,ML2_pca_logit_3,E2_logit,489,1.478915,1.626548,-0.147633,-0.353650,0.034107,0.109978
+6. three variables,regime,ML3_pca_network_3,E2_logit,489,1.572003,1.626548,-0.054545,-0.319084,0.202696,0.670666
+5. credit spread,regime,ML1_with_spread,ML1_without_spread,429,1.312733,1.350114,-0.037381,-0.153998,0.046059,0.500700
+6. three variables,recession,ML2_pca_logit_3,E1_probit,470,0.277391,0.250484,0.026907,0.003550,0.050797,0.021596
+6. three variables,recession,ML3_pca_network_3,E1_probit,470,0.312336,0.250484,0.061853,-0.005706,0.151796,0.082783
+5. credit spread,recession,ML1_with_spread,ML1_without_spread,410,0.229969,0.248972,-0.019003,-0.068564,0.019357,0.413917

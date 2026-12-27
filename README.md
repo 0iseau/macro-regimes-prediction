@@ -40,6 +40,7 @@ pip install -r requirements.txt
 | 5. Baselines | `python code/05_baselines.py` | ~15 s | `results/forecasts_*_baselines.csv` |
 | 6. ML models | `python code/06_models.py` | ~3 min on 8 cores | `results/forecasts_*_ml.csv`, `settings_*.csv`, `networks_*.csv` |
 | 7. Evaluate | `python code/07_evaluate.py` | ~30 s on 8 cores | `results/evaluate_*.csv` |
+| 8. Check robustness | `python code/08_robustness.py` | ~3 min on 8 cores | `results/robustness_*.csv` |
 
 The saved results were made with Python 3.12.10, numpy 2.5.5, scipy 1.18.1,
 pandas 3.1.2, scikit-learn 1.10.0, statsmodels 0.15.0. With other versions, the neural
@@ -48,18 +49,25 @@ network can differ in some years; the other models do not.
 ## Data: sources and licences
 
 Data end in September 2026. Payrolls, industrial production, housing starts and
-unemployment are used as published in November 2026. The files are not
-in this repository: step 1 downloads them and compares them with
-`data/checksums.csv`. Later steps need step 1 first.
+unemployment are used as published in November 2026. Step 1 downloads
+everything and compares it with `data/checksums.csv`. Later steps need step 1
+first.
+
+Series free of rights are in `data/open_data.csv`. The others are not in this
+repository:
+
+- **Philadelphia Fed**: its terms allow use for "informational, educational, and
+  research purposes only" and do not expressly allow redistribution.
+- **Robert Shiller's S&P 500**: we found no licence on his site.
 
 | Data | Source | Terms |
 |---|---|---|
-| Payrolls, industrial production, housing starts, unemployment, with past vintages | [Philadelphia Fed, Real-Time Data Set](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research) | Free download, see the site |
-| Consumer prices (CPI, not seasonally adjusted) | [BLS](https://www.bls.gov/cpi/); history through [DBnomics](https://db.nomics.world) | US government data |
-| 10-year, 3-month and federal funds rates | Federal Reserve H.15, through [DBnomics](https://db.nomics.world) | US government data |
-| Corporate credit spread (Gilchrist-Zakrajsek) | [Federal Reserve Board](https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv) | Free download, see the site |
+| Payrolls, industrial production, housing starts, unemployment, with past vintages | [Philadelphia Fed, Real-Time Data Set](https://www.philadelphiafed.org/surveys-and-data/real-time-data-research) | [Educational and research use](https://www.philadelphiafed.org/about-us/privacy-notice): not redistributed here |
+| Consumer prices (CPI, not seasonally adjusted) | [BLS](https://www.bls.gov/cpi/); history through [DBnomics](https://db.nomics.world) | [Public domain](https://www.bls.gov/opub/copyright-information.htm), source: Bureau of Labor Statistics |
+| 10-year, 3-month and federal funds rates | Federal Reserve H.15, through [DBnomics](https://db.nomics.world) | [Public domain](https://www.federalreserve.gov/disclaimer.htm) |
+| Corporate credit spread (Gilchrist-Zakrajsek) | [Federal Reserve Board](https://www.federalreserve.gov/econres/notes/feds-notes/ebp_csv.csv) | [Public domain](https://www.federalreserve.gov/disclaimer.htm) |
 | S&P 500, monthly average | [Robert Shiller](https://shillerdata.com) | Free download, no licence stated: not redistributed here |
-| Recession dates | [NBER](https://www.nber.org/research/business-cycle-dating) | Dates typed in `code/01_get_data.py` |
+| Recession dates | [NBER](https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions) | Copy allowed with attribution; dates typed in `code/01_get_data.py` |
 
 Known limits, handled in step 2:
 

@@ -9,5 +9,5 @@ Nothing here is cleaned.
   they were known at each date. Column `2008-09` holds the numbers published in
   September 2008.
 
-The data are not on GitHub because some belong to other publishers. Sources are
+These files are not on GitHub because some belong to other publishers. Sources are
 in the main README.

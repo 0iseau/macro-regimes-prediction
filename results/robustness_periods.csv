@@ -1,0 +1,85 @@
+target,question,without,difference
+regime,information,1986-01 to 1988-12,-0.142169
+regime,non-linearity,1986-01 to 1988-12,0.023810
+regime,ML vs econometrics,1986-01 to 1988-12,-0.325915
+regime,information,1989-01 to 1991-12,-0.002443
+regime,non-linearity,1989-01 to 1991-12,0.119794
+regime,ML vs econometrics,1989-01 to 1991-12,-0.172487
+regime,information,1992-01 to 1994-12,-0.093065
+regime,non-linearity,1992-01 to 1994-12,0.111829
+regime,ML vs econometrics,1992-01 to 1994-12,-0.285282
+regime,information,1995-01 to 1997-12,-0.073230
+regime,non-linearity,1995-01 to 1997-12,0.058838
+regime,ML vs econometrics,1995-01 to 1997-12,-0.237953
+regime,information,1998-01 to 2000-12,-0.058220
+regime,non-linearity,1998-01 to 2000-12,0.107160
+regime,ML vs econometrics,1998-01 to 2000-12,-0.201806
+regime,information,2001-01 to 2003-12,-0.062664
+regime,non-linearity,2001-01 to 2003-12,0.114273
+regime,ML vs econometrics,2001-01 to 2003-12,-0.245829
+regime,information,2004-01 to 2006-12,-0.071698
+regime,non-linearity,2004-01 to 2006-12,0.091718
+regime,ML vs econometrics,2004-01 to 2006-12,-0.173374
+regime,information,2007-01 to 2009-12,-0.069537
+regime,non-linearity,2007-01 to 2009-12,0.110717
+regime,ML vs econometrics,2007-01 to 2009-12,-0.218162
+regime,information,2010-01 to 2012-12,-0.046678
+regime,non-linearity,2010-01 to 2012-12,0.104181
+regime,ML vs econometrics,2010-01 to 2012-12,-0.213028
+regime,information,2013-01 to 2015-12,-0.054659
+regime,non-linearity,2013-01 to 2015-12,0.104340
+regime,ML vs econometrics,2013-01 to 2015-12,-0.225550
+regime,information,2016-01 to 2018-12,-0.068808
+regime,non-linearity,2016-01 to 2018-12,0.113709
+regime,ML vs econometrics,2016-01 to 2018-12,-0.247474
+regime,information,2019-01 to 2021-12,-0.117169
+regime,non-linearity,2019-01 to 2021-12,0.105511
+regime,ML vs econometrics,2019-01 to 2021-12,-0.250710
+regime,information,2022-01 to 2024-12,-0.070699
+regime,non-linearity,2022-01 to 2024-12,0.083604
+regime,ML vs econometrics,2022-01 to 2024-12,-0.245583
+regime,information,2025-01 to 2026-09,-0.067262
+regime,non-linearity,2025-01 to 2026-09,0.109285
+regime,ML vs econometrics,2025-01 to 2026-09,-0.251518
+recession,information,1986-01 to 1988-12,0.020037
+recession,non-linearity,1986-01 to 1988-12,-0.007792
+recession,ML vs econometrics,1986-01 to 1988-12,0.046169
+recession,information,1989-01 to 1991-12,0.023948
+recession,non-linearity,1989-01 to 1991-12,0.003890
+recession,ML vs econometrics,1989-01 to 1991-12,0.050934
+recession,information,1992-01 to 1994-12,0.023218
+recession,non-linearity,1992-01 to 1994-12,0.003639
+recession,ML vs econometrics,1992-01 to 1994-12,0.054352
+recession,information,1995-01 to 1997-12,0.021084
+recession,non-linearity,1995-01 to 1997-12,-0.019145
+recession,ML vs econometrics,1995-01 to 1997-12,0.052363
+recession,information,1998-01 to 2000-12,0.021692
+recession,non-linearity,1998-01 to 2000-12,-0.012664
+recession,ML vs econometrics,1998-01 to 2000-12,0.052010
+recession,information,2001-01 to 2003-12,0.027949
+recession,non-linearity,2001-01 to 2003-12,0.002972
+recession,ML vs econometrics,2001-01 to 2003-12,0.061484
+recession,information,2004-01 to 2006-12,0.023261
+recession,non-linearity,2004-01 to 2006-12,0.000956
+recession,ML vs econometrics,2004-01 to 2006-12,0.055519
+recession,information,2007-01 to 2009-12,0.034610
+recession,non-linearity,2007-01 to 2009-12,0.009394
+recession,ML vs econometrics,2007-01 to 2009-12,0.069766
+recession,information,2010-01 to 2012-12,0.027465
+recession,non-linearity,2010-01 to 2012-12,0.001482
+recession,ML vs econometrics,2010-01 to 2012-12,0.058975
+recession,information,2013-01 to 2015-12,0.036860
+recession,non-linearity,2013-01 to 2015-12,0.005157
+recession,ML vs econometrics,2013-01 to 2015-12,0.062344
+recession,information,2016-01 to 2018-12,0.034033
+recession,non-linearity,2016-01 to 2018-12,0.006941
+recession,ML vs econometrics,2016-01 to 2018-12,0.062424
+recession,information,2019-01 to 2021-12,0.014186
+recession,non-linearity,2019-01 to 2021-12,-0.001265
+recession,ML vs econometrics,2019-01 to 2021-12,0.048526
+recession,information,2022-01 to 2024-12,0.011311
+recession,non-linearity,2022-01 to 2024-12,0.015749
+recession,ML vs econometrics,2022-01 to 2024-12,0.034915
+recession,information,2025-01 to 2025-02,0.025830
+recession,non-linearity,2025-01 to 2025-02,0.001607
+recession,ML vs econometrics,2025-01 to 2025-02,0.055463

@@ -4,3 +4,4 @@ requests>=2.31
 python-calamine>=0.3
 scikit-learn>=1.5
 statsmodels>=0.14
+joblib>=1.3

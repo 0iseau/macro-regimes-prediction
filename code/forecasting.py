@@ -35,6 +35,7 @@ REGIMES = ["Disinflationary expansion", "Reflation", "Stagflation", "Slowdown"]
 CLASSES = {"regime": REGIMES, "recession": [0, 1]}
 HORIZONS = (12, 6)
 FIRST_ORIGIN = pd.Period("1985-01")
+FIRST_MONTH = pd.Period("1968-02")
 DELAY = {"regime": 1, "recession": 21}   # months before an outcome is published
 FLOOR = 0.001
 
@@ -99,7 +100,8 @@ def one_year(models: dict[str, Model], target: str, horizon: int, year: int,
     inputs, outcome = training_pairs(
         panel, known_outcomes(target, january, known, recession), horizon)
     facts = EXPECTED.get((target, horizon, str(january)))
-    if facts and facts != (len(outcome), str(outcome.index[-1] + horizon)):
+    found = (len(outcome), str(outcome.index[-1] + horizon))
+    if facts and panel.index[0] == FIRST_MONTH and facts != found:
         raise ValueError(f"wrong training set: {target}, {horizon}, {january}")
 
     now = panel.loc[january:pd.Period(f"{year}-12")]
@@ -125,12 +127,12 @@ def one_year(models: dict[str, Model], target: str, horizon: int, year: int,
 
 def forecast(models: dict[str, Model], target: str, panel: pd.DataFrame,
              known: pd.DataFrame, recession: pd.Series, years: range | None = None,
-             jobs: int = 1) -> dict[str, pd.DataFrame]:
-    """Probabilities of every model at every origin, for both horizons."""
+             jobs: int = 1, horizons: tuple = HORIZONS) -> dict[str, pd.DataFrame]:
+    """Probabilities of every model at every origin and horizon."""
     years = years or range(FIRST_ORIGIN.year, panel.index[-1].year + 1)
     parts = Parallel(n_jobs=jobs)(
         delayed(one_year)(models, target, horizon, year, panel, known, recession)
-        for horizon in HORIZONS for year in years)
+        for horizon in horizons for year in years)
     tables = {}
     for key in ("forecasts", "settings", "members"):
         rows = [table for part in parts for table in part[key]]
@@ -140,7 +142,7 @@ def forecast(models: dict[str, Model], target: str, panel: pd.DataFrame,
         tables[key] = tables[key].rename_axis("origin").reset_index()
     months = ((panel.index >= pd.Period(f"{years[0]}-01"))
               & (panel.index <= pd.Period(f"{years[-1]}-12"))).sum()
-    check(tables["forecasts"], CLASSES[target], len(models) * len(HORIZONS) * months)
+    check(tables["forecasts"], CLASSES[target], len(models) * len(horizons) * months)
     return tables
 
 

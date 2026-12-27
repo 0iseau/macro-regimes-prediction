@@ -1,0 +1,97 @@
+test,target,model,months,log_loss,brier
+main,regime,B0_uniform,489,1.386294,0.750000
+main,regime,B1_frequencies,489,1.485353,0.795931
+main,regime,B2_transitions,489,1.419317,0.744764
+main,regime,E2_logit,489,1.626548,0.808277
+main,regime,ML1_logit_3,489,1.462474,0.770464
+main,regime,ML1_logit_9,489,1.391176,0.718754
+main,regime,ML2_pca_logit,489,1.341201,0.721616
+main,regime,ML3_pca_network,489,1.438284,0.755088
+3. without 2020-2021,regime,B0_uniform,465,1.386294,0.750000
+3. without 2020-2021,regime,B1_frequencies,465,1.485566,0.795847
+3. without 2020-2021,regime,B2_transitions,465,1.389436,0.736523
+3. without 2020-2021,regime,E2_logit,465,1.577202,0.796782
+3. without 2020-2021,regime,ML1_logit_3,465,1.449755,0.764285
+3. without 2020-2021,regime,ML1_logit_9,465,1.334700,0.699237
+3. without 2020-2021,regime,ML2_pca_logit,465,1.312987,0.704384
+3. without 2020-2021,regime,ML3_pca_network,465,1.415885,0.734326
+4. first labels,regime,B0_uniform,489,1.386294,0.750000
+4. first labels,regime,B1_frequencies,489,1.482711,0.794926
+4. first labels,regime,B2_transitions,489,1.428502,0.757630
+4. first labels,regime,E2_logit,489,1.640317,0.824995
+4. first labels,regime,ML1_logit_3,489,1.458078,0.779486
+4. first labels,regime,ML1_logit_9,489,1.445917,0.750913
+4. first labels,regime,ML2_pca_logit,489,1.403310,0.747027
+4. first labels,regime,ML3_pca_network,489,1.535535,0.785006
+1. jobs and production,regime,B0_uniform,489,1.386294,0.750000
+1. jobs and production,regime,B1_frequencies,489,1.481849,0.793090
+1. jobs and production,regime,B2_transitions,489,1.451378,0.751841
+1. jobs and production,regime,E2_logit,489,1.658873,0.824836
+1. jobs and production,regime,ML1_logit_3,489,1.512644,0.801210
+1. jobs and production,regime,ML1_logit_9,489,1.401152,0.742135
+1. jobs and production,regime,ML2_pca_logit,489,1.433203,0.740468
+1. jobs and production,regime,ML3_pca_network,489,1.544288,0.799199
+2. median of whole past,regime,B0_uniform,489,1.386294,0.750000
+2. median of whole past,regime,B1_frequencies,489,1.509387,0.781415
+2. median of whole past,regime,B2_transitions,489,1.407779,0.717867
+2. median of whole past,regime,E2_logit,489,1.569479,0.743763
+2. median of whole past,regime,ML1_logit_3,489,1.605717,0.749220
+2. median of whole past,regime,ML1_logit_9,489,1.548188,0.734352
+2. median of whole past,regime,ML2_pca_logit,489,1.638219,0.802718
+2. median of whole past,regime,ML3_pca_network,489,1.760667,0.842772
+6. three variables,regime,ML2_pca_logit_3,489,1.478915,0.783407
+6. three variables,regime,ML3_pca_network_3,489,1.572003,0.810807
+fixed penalty,regime,ML1_penalty_1000,489,1.404535,0.752023
+fixed penalty,regime,ML1_penalty_100,489,1.278133,0.689864
+fixed penalty,regime,ML1_penalty_10,489,1.375615,0.729387
+fixed penalty,regime,ML1_penalty_1,489,1.756301,0.813010
+fixed penalty,regime,ML1_penalty_0.1,489,2.138494,0.868965
+fixed penalty,regime,ML1_penalty_0.01,489,2.315957,0.890921
+5. credit spread,regime,ML1_with_spread,429,1.312733,0.714487
+5. credit spread,regime,ML1_without_spread,429,1.350114,0.722719
+main,recession,B0_uniform,470,0.693147,0.250000
+main,recession,B1_frequencies,470,0.318855,0.083441
+main,recession,B2_transitions,470,0.338091,0.089963
+main,recession,E1_probit,470,0.250484,0.072264
+main,recession,E2_logit,470,0.268245,0.078294
+main,recession,ML1_logit_3,470,0.280465,0.079843
+main,recession,ML1_logit_9,470,0.305149,0.094000
+main,recession,ML2_pca_logit,470,0.294506,0.087875
+main,recession,ML3_pca_network,470,0.295290,0.096430
+3. without 2020-2021,recession,B0_uniform,446,0.693147,0.250000
+3. without 2020-2021,recession,B1_frequencies,446,0.319730,0.083641
+3. without 2020-2021,recession,B2_transitions,446,0.340793,0.090709
+3. without 2020-2021,recession,E1_probit,446,0.243373,0.070316
+3. without 2020-2021,recession,E2_logit,446,0.263997,0.077198
+3. without 2020-2021,recession,ML1_logit_3,446,0.277031,0.078903
+3. without 2020-2021,recession,ML1_logit_9,446,0.304232,0.093640
+3. without 2020-2021,recession,ML2_pca_logit,446,0.296786,0.088787
+3. without 2020-2021,recession,ML3_pca_network,446,0.293528,0.096048
+1. jobs and production,recession,B0_uniform,470,0.693147,0.250000
+1. jobs and production,recession,B1_frequencies,470,0.318855,0.083441
+1. jobs and production,recession,B2_transitions,470,0.335030,0.089105
+1. jobs and production,recession,E1_probit,470,0.250484,0.072264
+1. jobs and production,recession,E2_logit,470,0.275572,0.079938
+1. jobs and production,recession,ML1_logit_3,470,0.290510,0.081755
+1. jobs and production,recession,ML1_logit_9,470,0.313840,0.092458
+1. jobs and production,recession,ML2_pca_logit,470,0.299744,0.089592
+1. jobs and production,recession,ML3_pca_network,470,0.320869,0.102290
+2. median of whole past,recession,B0_uniform,470,0.693147,0.250000
+2. median of whole past,recession,B1_frequencies,470,0.318855,0.083441
+2. median of whole past,recession,B2_transitions,470,0.323563,0.085784
+2. median of whole past,recession,E1_probit,470,0.250484,0.072264
+2. median of whole past,recession,E2_logit,470,0.270694,0.078262
+2. median of whole past,recession,ML1_logit_3,470,0.282932,0.080872
+2. median of whole past,recession,ML1_logit_9,470,0.274083,0.086394
+2. median of whole past,recession,ML2_pca_logit,470,0.309763,0.084687
+2. median of whole past,recession,ML3_pca_network,470,0.310519,0.086276
+6. three variables,recession,ML2_pca_logit_3,470,0.277391,0.079909
+6. three variables,recession,ML3_pca_network_3,470,0.312336,0.084676
+fixed penalty,recession,ML1_penalty_1000,470,0.309576,0.080779
+fixed penalty,recession,ML1_penalty_100,470,0.283051,0.076518
+fixed penalty,recession,ML1_penalty_10,470,0.266950,0.077545
+fixed penalty,recession,ML1_penalty_1,470,0.279537,0.087423
+fixed penalty,recession,ML1_penalty_0.1,470,0.317701,0.106385
+fixed penalty,recession,ML1_penalty_0.01,470,0.336138,0.113795
+5. credit spread,recession,ML1_with_spread,410,0.229969,0.073418
+5. credit spread,recession,ML1_without_spread,410,0.248972,0.078938

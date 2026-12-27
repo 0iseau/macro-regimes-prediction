@@ -135,33 +135,41 @@ def tuned(build, grid: list[dict], columns: list[str]):
 
 
 LOGIT_GRID = [{"penalty": p} for p in PENALTIES]
-PCA_GRID = [{"components": c, "penalty": p} for c, p in product(COMPONENTS, PENALTIES)]
 
 
-def network(inputs, outcome, classes, wait):
+def pca_grid(columns: list[str]) -> list[dict]:
+    """No more components than variables."""
+    sizes = [c for c in COMPONENTS if c <= len(columns)]
+    return [{"components": c, "penalty": p} for c, p in product(sizes, PENALTIES)]
+
+
+def network(columns: list[str]):
     """ML3: the number of components is the one chosen by ML2. Settings are
     chosen with one network, the forecast is the average of ten."""
-    inputs = inputs[LARGE_SET]
-    components = choose(pca_logit, PCA_GRID, inputs, outcome, classes, wait)["components"]
-    grid = [{"components": components, "units": u, "penalty": p}
-            for u, p in product(UNITS, PENALTIES)]
-    setting = choose(pca_network, grid, inputs, outcome, classes, wait)
-    models = [fit(pca_network(**setting, seed=seed), inputs, outcome) for seed in SEEDS]
+    def train(inputs, outcome, classes, wait):
+        inputs = inputs[columns]
+        components = choose(pca_logit, pca_grid(columns), inputs, outcome, classes,
+                            wait)["components"]
+        grid = [{"components": components, "units": u, "penalty": p}
+                for u, p in product(UNITS, PENALTIES)]
+        setting = choose(pca_network, grid, inputs, outcome, classes, wait)
+        models = [fit(pca_network(**setting, seed=seed), inputs, outcome) for seed in SEEDS]
 
-    def members(now):
-        return [probabilities(model, now[LARGE_SET], classes) for model in models]
+        def members(now):
+            return [probabilities(model, now[columns], classes) for model in models]
 
-    def predict(now):
-        return sum(members(now)) / len(models)
-    predict.settings, predict.members = setting, members
-    return predict
+        def predict(now):
+            return sum(members(now)) / len(models)
+        predict.settings, predict.members = setting, members
+        return predict
+    return train
 
 
 MODELS = {
     "ML1_logit_3": tuned(ridge_logit, LOGIT_GRID, SMALL_SET),
     "ML1_logit_9": tuned(ridge_logit, LOGIT_GRID, LARGE_SET),
-    "ML2_pca_logit": tuned(pca_logit, PCA_GRID, LARGE_SET),
-    "ML3_pca_network": network,
+    "ML2_pca_logit": tuned(pca_logit, pca_grid(LARGE_SET), LARGE_SET),
+    "ML3_pca_network": network(LARGE_SET),
 }
 
 
