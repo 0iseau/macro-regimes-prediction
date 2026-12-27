@@ -1,37 +1,23 @@
-"""Stage 4 -- could we have recognised the economic state at the time?
+"""Stage 4 -- recognise the current state of the economy.
 
-Test 1. Three methods say, at the end of each month since 1985, whether the
-economy is in recession. They are compared with the NBER dates:
-  - Markov-switching model (Hamilton, 1989) on monthly job growth: the economy
-    alternates between two hidden states, each with its own mean. A variant also
-    lets the variance change. It ends up separating calm and unstable periods:
-    in 2020 its two means are nearly equal. The main model was chosen after
-    seeing this, but before any comparison with the NBER;
-  - Sahm rule: alert when the 3-month average of unemployment is at least 0.5
-    point above its lowest value of the previous 12 months;
-  - logit on job growth over 3 and 12 months, trained on past recessions.
-The date of the NBER announcements is given as a reference.
+Test 1. Three methods look for recessions each month since 1985, and are
+compared with the NBER dates:
+  - Markov-switching model on job growth;
+  - Sahm rule on unemployment;
+  - logit on job growth.
+They use only past data, except unemployment, which is the current version.
+Training stops in January 2020, because of Covid.
 
-No future information: job numbers come from the vintage of each month, and
-the logit learns only from months at least 21 months old, the longest delay
-of an NBER announcement. Unemployment is the current version:
-this makes the Sahm rule look slightly faster than it was. Models are re-estimated every January until 2020, then frozen:
-April 2020 (20 million jobs lost) would otherwise distort them.
+Test 2. A Gaussian mixture groups similar months, to see if it finds our four
+regimes. The same search on simulated data without groups is the comparison.
 
-Test 2. A Gaussian mixture looks for groups of months without seeing our
-regimes. BIC chooses the number of groups. BIC tends to find groups that do not
-exist when months resemble their neighbours, so the same search is run on
-simulated data that has no groups at all. The simulated data have the same
-variance and month-to-month persistence, but normal shocks: a difference with
-the real data may come from groups or from extreme months such as April 2020.
-
-Input:  data/raw/, data/processed/panel.csv and labels.csv (stages 1 to 3)
+Input:  data/raw/ and data/processed/ (stages 1 to 3)
 Output: results/identify_*.csv
 
     python code/04_identify.py
 
-Written with Claude Code (Anthropic), asked to code the two tests and the
-rules chosen by Danny Al Fallouji.
+Written with Claude Code, asked to code the two tests and the
+rules chosen.
 """
 
 from __future__ import annotations

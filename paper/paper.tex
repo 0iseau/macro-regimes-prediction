@@ -1,0 +1,574 @@
+% Paper of the ADA 2026 project, in the SIAM article style.
+% siamart171218.cls and siamplain.bst come from the Overleaf "Template for SIAM Journals".
+% Compile: pdflatex paper, bibtex paper, pdflatex paper (twice)
+\documentclass[onefignum,onetabnum]{siamart171218}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,graphicx,booktabs,xcolor}
+\graphicspath{{../figures/}}
+
+% The class is made for SIAM's own paper size: centre the text on the page
+\hoffset=0.65in
+\emergencystretch=1.5em
+% Points that the author still has to complete
+
+\headers{US macroeconomic regimes}{D. Al Fallouji}
+\title{US Macroeconomic Regimes: Does Machine Learning Beat Classical Econometrics?}
+\author{Danny Al Fallouji\thanks{HEC Lausanne, University of Lausanne.
+  Advanced Data Analytics, Autumn 2026.}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Banks and investors prepare for different economic scenarios, such as stagflation or a
+recession, and their decisions depend on which one comes next. In this project, we ask
+whether machine learning identifies and predicts US macroeconomic regimes better than
+classical econometric models. We define four regimes, depending on whether growth and
+inflation are high or low compared with the last ten years, and we also study official
+recessions. Every month since 1985, each model predicts the regime and the risk of
+recession 12 months later. As far as possible, it only uses the data that were available at
+that time. We compare very simple forecasts, classical models and machine learning models,
+including a small neural network, and we find no conclusive evidence that machine learning predicts better. For the four
+regimes, our main machine learning model makes smaller errors than the classical logit, a
+standard model that gives a probability to each regime. However, the difference is not
+statistically significant and no model clearly beats a guess of 25\% for each regime. Our
+main model is a logit with a penalty that keeps it simple, and most of its gain seems to come
+from this penalty, more than from the extra variables. For recessions, the smallest errors
+come from a probit, a simple model that only uses the yield curve, although this result is not
+conclusive either. The methods that identify current recessions also get similar scores.
+Since our data contain few recessions and few regime changes, it is hard to separate the models.
+\end{abstract}
+
+\begin{keywords}
+macroeconomic regimes, recessions, forecasting, machine learning, econometrics,
+real-time data
+\end{keywords}
+
+\begin{AMS}
+62P20, 62M20, 68T05
+\end{AMS}
+
+\section{Introduction}
+The state of the economy affects most financial decisions. Therefore, banks and investors
+observe two main variables that describe most of it: growth and
+inflation~\cite{Ilmanen2014}. When growth is strong, companies earn more and people keep
+their jobs, so loans are easier to repay. When inflation is high, money loses value and the
+central bank often raises interest rates, which makes borrowing more expensive. Growth and
+inflation can each be high or low, which gives four possible \emph{regimes}.
+
+Predicting the next regime is difficult for two reasons. First, there are few examples to
+learn from, since the United States has had only eight recessions since 1967. Second,
+economic data arrive late and are often corrected afterwards. In October 2008, for example,
+official figures showed that 0.8 million jobs had been lost since December 2007, while we
+know today that the real number was 1.6 million. A model tested with today's data would
+therefore know more than people did at the time, and its results would look too good.
+
+There are two main ways to approach this problem. Classical econometrics uses small models,
+in which the economist chooses a few variables based on theory. A well-known example is the
+yield curve, the difference between long-term and short-term interest rates, which has often
+been small or negative before recessions~\cite{EstrellaMishkin1998}. Machine learning lets
+the data decide how complex the model should be, so it can use more variables and find
+relationships that are not linear. This flexibility can help, but the model can also learn
+patterns that are only due to chance, especially when the data contain few recessions.
+
+This paper compares the two approaches on US data. We predict four regimes based on growth
+and inflation, as well as the official recessions dated by the National Bureau of Economic
+Research (NBER). We start with very simple forecasts and add complexity step by step, up to a
+small neural network, in order to see what each step brings. To our knowledge, the probabilities of
+such regimes have not yet been tested against simple forecasts 6 to 12 months ahead. All models are tested on the
+same months since 1985 and, as far as possible, each forecast only uses data that were
+available at the time. We also chose our three main comparisons and our rules before looking
+at the results of the models.
+
+Our main finding is that neither approach clearly wins. For the four regimes, machine
+learning makes smaller errors than the econometric model 12 months ahead, but the difference
+is too uncertain to draw a conclusion, and no model clearly beats a guess of 25\% for each
+regime. For recessions, machine learning does not beat the probit, a simple model that turns
+the yield curve into a probability of recession. Both approaches also predicted
+a recession for 2024 that did not come.
+
+\section{Research question and relevant literature}
+\subsection{Research question}
+Does machine learning identify and predict US macroeconomic regimes better than classical
+econometric models? \emph{Identifying} means recognising the current state of the economy,
+which is not easy because data arrive late, while \emph{predicting} means giving a
+probability to each regime 12 months ahead. We focus on prediction, because a decision taken
+today depends on what comes next.
+
+If one model does better than another, we also want to know why. We therefore ask three
+smaller questions:
+\begin{enumerate}
+\item \textbf{More information.} Does the same model improve with nine variables instead of
+three?
+\item \textbf{Non-linearity.} Does a neural network, which can learn more complex
+relationships, do better than a linear model with the same variables?
+\item \textbf{Machine learning or econometrics.} Does our main machine learning model do
+better than the classical econometric model?
+\end{enumerate}
+
+\subsection{Relevant literature}
+Most studies predict recessions. Estrella and Mishkin~\cite{EstrellaMishkin1998} show that
+the yield curve alone predicts US recessions better than larger sets of variables when the
+forecast is made more than one quarter ahead. Wright~\cite{Wright2006} improves this model by adding the level of the federal
+funds rate, the short-term rate that the Federal Reserve targets, but warns that there are too few recessions for strong conclusions. More
+recently, Coe and Vahey~\cite{CoeVahey2025} find that the simple yield curve model is still
+useful with data up to 2023. To identify recessions, Hamilton~\cite{Hamilton1989} proposes a
+model where the economy moves between two states that we cannot observe directly, one with
+high growth and one with low growth. Chauvet and
+Piger~\cite{ChauvetPiger2008} test this idea with the data known at each date, and detect the
+end of recessions months before the official announcement.
+
+The evidence on machine learning is mixed. Vrontos et al.~\cite{Vrontos2021} find that
+several methods, including penalised logit models like the one we use, beat the yield curve 12
+months ahead.
+However, Puglia and Tucker~\cite{PugliaTucker2020} show that the answer depends on the test:
+methods based on decision trees win when months are mixed at random, but the simple probit
+comes first when the models only learn from the past. We therefore never mix past and future
+in our tests. Goulet Coulombe et al.~\cite{GouletCoulombe2022} study growth and inflation, and
+change one feature of the model at a time to see which one helps. We use the same idea for our
+three questions.
+
+Fewer studies look at growth and inflation together. In finance, the Investment
+Clock~\cite{GreethamHartnett2004} divides the cycle into four phases, and Ilmanen et
+al.~\cite{Ilmanen2014} compare growth and inflation with their median, as we do. The closest
+paper to ours is by Linhares Pontes et al.~\cite{LinharesPontes2024}, who predict four phases
+of the business cycle one month ahead and measure accuracy. We are not aware of a study that
+predicts the probability of growth and inflation regimes 6 to 12 months ahead and compares it
+with simple forecasts, and this is what we add.
+
+\section{Methodology}
+\subsection{Four regimes}
+\label{sec:regimes}
+We measure growth with payroll employment, because companies hire when they produce more and
+because employment is published every month, while GDP is only published every quarter. Industrial
+production is also monthly, but it covers a small part of the economy, and 15\% of the regimes would change
+after revisions instead of 11\%. We
+measure inflation with consumer prices. For each series $X$, we compute the change over one
+year, in percent, and its average over three months, which removes small movements that last
+only one month:
+\begin{equation}
+  c_t = 100\,(\log X_t - \log X_{t-12}), \qquad
+  \bar c_t = \tfrac{1}{3}\,(c_t + c_{t-1} + c_{t-2}).
+\end{equation}
+We then compare it with its own median over the last ten years:
+\begin{equation}
+  \text{gap}_t = \bar c_t - \text{median}(\bar c_{t-119}, \dots, \bar c_t).
+\end{equation}
+The variable is high if the gap is zero or more, and low if it is negative. We do not use a
+fixed limit because the economy has changed: the median growth of employment was about 3.3\%
+per year in 1974 but only 1.4\% in September 2026, so a fixed limit would treat normal growth today as
+low. With limits of 2\% for employment and 3\% for prices, 45\% of the months since 1985 would be in the
+same regime, and this share reaches 56\% if we use the median of the whole past. A median over five years
+follows the data too closely and gives 65 separate periods instead of 54. Without the three-month average,
+there would be 72.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{1_regimes}
+  \caption{The four regimes, with their share of the 717 months from January 1967 to
+  September 2026.}
+  \label{fig:regimes}
+\end{figure}
+
+This gives the four regimes of \cref{fig:regimes}, which each cover between 21\% and 32\% of
+the months, so none of them is rare. Here, \emph{stagflation} only means
+that growth is lower and inflation is higher than in the last ten years, which is not always a
+crisis like in the 1970s. The 717 months only contain 54 separate periods, so with three levels
+instead of two, and therefore nine regimes, we would have very few examples of each. We compared 27
+versions of this rule before choosing it, by looking at how often the regimes change and how they
+match official recessions, but not at the score of any model with the chosen rule.
+
+\subsection{Recessions}
+We also predict the recessions dated by the NBER. Since we did not define them, they give an
+independent check and allow us to compare our results with other studies. Their weakness is
+that they are few and announced late: since 1985, the end of a recession has been announced up
+to 21 months after it happened. We count a recession from the month after the peak given by the NBER.
+
+\subsection{Models}
+We go from the simplest models to the most complex ones, and all of them give probabilities. The
+\emph{naive forecasts} are three simple rules that a useful model must beat. The even guess gives the same
+probability to every outcome. The past frequencies count how often each outcome happened. The usual next
+regime looks at what followed the current regime in the past or, for recessions, what followed high or low
+growth.
+
+The econometric models use few variables and no penalty. The \emph{probit}, the classical reference for
+recessions, turns the yield curve $s$ into a probability of recession, $P(\text{recession} \mid s) = \Phi(a + b\,s)$, where $\Phi$
+is the distribution function of the normal law. The \emph{logit}, or logistic regression, does the same with
+several variables and several outcomes, here with employment, prices and the yield curve. For a regime $k$ and
+variables $x$, it gives
+\begin{equation}
+  P(y = k \mid x) = \frac{\exp(b_k + w_k^\top x)}{\sum_{j} \exp(b_j + w_j^\top x)},
+\end{equation}
+which is the softmax function. The coefficients $w$ and $b$ are those that give the highest probability to
+what really happened in the past (maximum likelihood).
+
+The \emph{penalised logit} is our main machine learning model. It is the same logit, with
+three or nine variables, but it adds a cost for large coefficients:
+\begin{equation}
+  \min_{w,b} \; -\sum_{i} \log P(y_i \mid x_i) + \frac{\lambda}{2} \lVert w \rVert^2 .
+\end{equation}
+A large $\lambda$ keeps the coefficients close to zero, so the model reacts less to patterns
+that are due to chance. This is called ridge regularisation. The course presents it for linear regression, and it works in the same
+way for a logit. By comparing the versions with three and nine variables, we see what the extra data bring.
+
+The last two models start with principal component analysis (PCA), which replaces the nine
+variables with a few factors that keep most of their movements, without looking at the outcome that we want to predict. We give these factors to a
+penalised logit and to a small neural network, which can also learn relationships that are not
+linear. The network has one hidden layer of two or four units, with the tanh activation function. Since both models receive
+the same factors, the difference between them shows whether non-linearity helps. The result of a network depends on random starting values, so we average ten networks to reduce this effect, which the course calls a committee.
+
+These models have settings to choose: the penalty (six values from 0.01 to 1000), the number
+of factors (2, 3 or 5) and the size of the network. Every January, we predict four past blocks of 24 months, each time using only earlier data, and we keep the
+settings with the smallest error. These blocks are our validation data.
+
+\subsection{Rules of the test}
+We test the models as if we were in the past. A random split between training and test data would not work
+here, because the models would learn from months that come after the ones they predict. We therefore keep the
+order of time, as in the course exercise on time series. At the end of each month since January 1985,
+every model gives a probability to each outcome 12 months later. We also predict 6 months
+ahead. This is easier for the regimes, because they are based on changes over one year and
+about half of that year is already known.
+
+The models are trained again every January, and they only learn from outcomes that were known
+at that time. For example, when we predict 12 months ahead in January 2000, the last example used
+for training links the variables of December 1998 to the regime of December 1999. For
+recessions, we wait 21 months, which is the longest delay of an official announcement. Starting
+in 1985 leaves four recessions to learn from and four to test the models.
+
+A few details apply to all forecasts. No model can give less than 0.1\% to an outcome, because a single
+``impossible'' that happens would dominate the score. Except for the probit, extreme values are limited, as explained in subsection~\ref{sec:cleaning}, and the variables are standardised
+with the mean and standard deviation of the training data only. The frequencies and
+transitions of the naive forecasts start with one imaginary month for each outcome.
+
+\subsection{Scores and margins of error}
+We score the probabilities, because accuracy, the share of right answers, can be misleading. For example,
+a forecast that says every month that there is no recession is right 92\% of the time, but it is
+useless. Our main
+score is the log loss:
+\begin{equation}
+  \text{log loss} = -\frac{1}{n} \sum_{t=1}^{n} \log \hat p_t ,
+\end{equation}
+where $\hat p_t$ is the probability that the model gave to what really happened. It is the cross-entropy of the course,
+measured on the test data. Lower is better, and a model that is sure and wrong pays a high price. As a reference, an
+even guess, which gives 25\% to each of the four regimes, scores $\log 4 = 1.386$. Our second score is the Brier score~\cite{Brier1950}, the average squared
+error of the probabilities, which is less severe with extreme mistakes.
+
+A small difference between two models can be due to chance. To measure this, we use a bootstrap:
+we draw new samples from our forecasts 5,000 times and look at how much the difference changes.
+Since months that follow each other are similar, we draw blocks of 36 months and not single months~\cite{Kunsch1989}. This gives a 95\% margin of error, and if it includes zero, the difference could be due
+to chance. With so few separate periods, these margins are probably a little too narrow. We also compute a $p$-value, which is small when such a difference would be unlikely
+between two equally good models. With three questions, there is more risk of finding a good
+result by chance, so we correct the $p$-values with the method of Holm~\cite{Holm1979}, which asks for stronger
+evidence. A model wins only if its $p$-value is below 5\% after this correction and if it also
+beats the best naive forecast. We fixed the three questions and these rules before scoring the
+forecasts of any econometric or machine learning model. Only two naive forecasts had been scored
+earlier, in a first check with another measure of growth.
+
+\subsection{Identifying the current state}
+To identify recessions as they happen, we compare three methods. The first is the
+Markov-switching model of Hamilton~\cite{Hamilton1989}, applied to employment growth. Only the
+average growth changes between its two states, a choice that we made after seeing the estimates but
+before comparing them with the official dates. The second is the Sahm rule~\cite{Sahm2019}, which gives an alert when the three-month average of the unemployment
+rate rises by half a point above its lowest level of the past year. The third is a logit with
+a fixed penalty, trained on past recessions with employment growth over the last 3 and 12 months. It
+stands for machine learning here, although its penalty is not tuned. The Markov-switching model and
+the logit give an alert when the probability reaches 50\%, and we stop training them in January 2020
+so that Covid does not distort them. We do not use the four regimes here, because employment and
+prices define them and a model would only learn our own definition again. Finally, we use clustering, which groups similar months without knowing our regimes, to see if the data
+suggest the same four groups. We use a Gaussian mixture model and choose the number of groups with the Bayesian
+information criterion (BIC), which prefers simple models.
+
+\section{Data set: source and cleaning}
+\subsection{Sources and choice of the series}
+\label{sec:sources}
+We build our own data set by merging 11 monthly US series from several publishers: the Bureau of
+Labor Statistics (BLS), the Federal Reserve, the Census Bureau, the NBER, and the website of Robert
+Shiller for the S\&P 500. We download some of the official series from public copies, at the
+Philadelphia Fed and DBnomics. The README of the project gives the link and the licence
+of each source. Two sources do not clearly allow us to publish their data again, so our code downloads
+these data.
+
+One series gives the dates of recessions, and the others give the variables of the models. The small set
+contains the three variables of the econometric models: the gaps of employment and prices defined in
+subsection~\ref{sec:regimes}, and the yield curve, which is the 10-year rate minus the 3-month rate. The
+large set adds six variables: the level of the unemployment rate, the yearly changes of the unemployment
+rate, the federal funds rate, the S\&P 500 and housing starts, and the gap of industrial production,
+computed like the one of employment. A last series, the corporate credit spread, is only used in a separate
+test.
+
+We started with about 30 series and kept only those that a model or a benchmark needs. With only eight
+recessions, a long list of variables would mostly give the models more ways to learn patterns that are
+due to chance. Some series started too late: the VIX, a measure of stock market volatility, begins in
+1990 and would remove four of the eight recessions. Others repeated the same information, such as the
+Nasdaq and the S\&P 500. The oil price hardly moved before 1974, and the dollar index changed its
+definition over time. For inflation, we use prices that are not seasonally adjusted, because the
+adjusted version is corrected every year, and a change over twelve months already compares the same
+month of two years.
+
+\subsection{Quality of the raw data}
+The raw table has 921 months, from January 1950 to September 2026, and 479 empty cells. Almost all of
+them (477) come from series that start after 1950, which is not an error. The only real holes are prices
+and unemployment in October 2025, which were never collected because of the government shutdown. Three
+other problems do not show up as empty cells, so they are easier to miss: figures that were corrected
+after their publication, figures that came out later than usual, and two interest rates that are not
+quoted in the same way.
+
+\subsection{Cleaning decisions}
+\label{sec:cleaning}
+Each row of our table must only contain what was known at the end of the month. Interest rates and stock
+prices are known immediately, while economic statistics are published one month later, so we use the
+previous month. Since employment, prices and production almost always rise, we look at their change over one
+year and not at their level. We then had to solve six problems:
+\begin{itemize}
+\item \textbf{Corrected figures.} As the example of 2008 in the introduction shows, official figures are
+corrected for years after they are published. For employment, industrial production and housing starts, the
+Philadelphia Fed keeps every past version, so we use the one that existed at each date. With the figures of
+today, growth would switch between high and low in 74 of the 704 months. We also compute each yearly change
+inside a single version, because the base of a series can change from one version to the next.
+\item \textbf{Late publications.} Government shutdowns delayed the figures in January 1996 and in October and
+November 2025. For these three months, we use the last figures that were really available.
+\item \textbf{Interest rates.} The 3-month rate is not quoted like the 10-year rate, so we convert it first.
+Without this step, the yield curve would have the wrong sign in 21 months.
+\item \textbf{Missing month.} Prices and unemployment do not exist for October 2025. If we dropped this row,
+twelve rows earlier would mean thirteen months earlier, and yearly inflation would be wrong by up to 0.7
+points. We use the average of September and November instead, but only from December, when the November
+figures were known.
+\item \textbf{Short series.} The credit spread, the extra interest that companies pay compared with the
+government, only starts in 1973. Filling the earlier years would mean inventing them, and keeping only
+complete rows would lose 60 months, so we use it in a separate test.
+\item \textbf{Extreme months.} We keep months such as April 2020, because these job losses are real. For all
+models except the probit, we only limit the inputs to the lowest and highest 1\% of the training data, so
+that a few months do not decide the result.
+\end{itemize}
+For two series, we still use the current version. Unadjusted prices are almost never revised, so this has no
+real effect. For unemployment, the past versions that we found only exist for each quarter, so we use the
+current one, which is slightly revised. This is a small limit of our test.
+
+\subsection{Final table and checks}
+The final table has 704 months and nine variables without missing values. It starts in February 1968,
+because this is the first date for which we have the housing figures of the time, and it ends in September
+2026. The regimes themselves are defined since 1967. Each regime has three versions: the first published
+one, the one known each January, which the models learn from, and the final one, which we use to score them.
+The first and final versions differ in 11\% of the months.
+
+Our code checks the table each time it is built. It stops if a value is missing where it should not be. It
+also deletes all data after a given date and builds the table again, for eight dates that include the
+shutdowns, and the earlier rows must stay the same. This confirms that no future information enters the
+table.
+
+\section{Implementation}
+The project is written in Python and has one script for each stage: getting the data, cleaning,
+defining the regimes, identifying recessions, simple forecasts, machine learning models,
+evaluation, robustness, figures and tables. Each script reads saved files and saves its own
+results, so it can be run alone. Code used in several stages is imported and never copied, mostly from two shared modules. We
+use scikit-learn for the logit, PCA and the neural network, statsmodels for the probit and the
+Markov-switching model, and pandas for the data. Everything runs in about ten minutes on a laptop
+with eight cores, without a graphics card.
+
+To make the results reproducible, we fix the random numbers and freeze the data: the first script
+compares each file with a saved fingerprint and warns if a source has changed. However, with other
+versions of the libraries, the neural network can give different probabilities in some years, while the
+other models do not change.
+
+We also test the code itself. The scripts check that probabilities sum to one, that no model
+learns from an outcome that was not yet known, and that scores match cases computed by hand. To
+test the evaluation script, we added 12 errors on purpose, and the checks found all of them. Every
+figure and table of this paper is produced by the code.
+
+\section{Results}
+\subsection{Identifying recessions}
+We measure identification with the precision, the share of alerts that are right, and the recall, the share
+of recession months that are found. The F1 score combines them:
+\begin{equation}
+  F_1 = 2 \cdot \frac{\text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}} .
+\end{equation} The three methods get almost the same score, with 0.42 for the
+Markov-switching model, 0.42 for the Sahm rule and 0.43 for the logit, but they do not
+make the same mistakes. If the variance also changes in the Markov-switching model, its score is 0.38. Out of 36 recession months since 1985, the Markov-switching model finds 24
+and the Sahm rule 26, but they give 54 and 62 months of false alerts, mostly in the two
+years after a recession. The logit is more careful and finds only 12, with 8 false alerts. With only four
+recessions, we cannot say which method is best.
+
+These methods are useful because official dates come late. The recession that started in January
+2008 was only announced in December of that year, while the Markov-switching model gave its first
+alert three months after the start and the Sahm rule two months after.
+
+Clustering does not find our four regimes. Its groups
+agree little with them (adjusted Rand index of 0.20 and 0.10 in two versions, where 1 is a perfect
+match). The BIC prefers six groups, the maximum that we allowed, but
+it also finds groups in simulated data that contain none. We therefore see our regimes as a simple
+economic grid that we chose, not as something that the data discovered.
+
+\subsection{Predicting the four regimes}
+\Cref{fig:scores} shows the main result for the regimes. Twelve months ahead, the only model with a
+smaller error than an even guess is PCA with a logit, at 1.341 against 1.386. However, the margin
+of error of this difference goes from $-0.224$ to $+0.137$ and includes zero, so it could be due
+to chance. The
+classical logit has the largest error, 1.627. It fitted the past well, with an error of 0.887 on the
+data used for training, but this did not help it to predict the future. This problem is called
+overfitting: the model learns details of the past that do not repeat.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{2_regime_scores}
+  \caption{Average error of each model for the four regimes, on 489 months from January 1986 to
+  September 2026.}
+  \label{fig:scores}
+\end{figure}
+
+Our main model, the penalised logit with nine variables, has an accuracy of 44\%, which is close to the 42\% of the naive forecast that only looks at what usually follows
+the current regime. Its log loss
+(1.391) is not better than an even guess either. One reason is that the model is sometimes too
+confident: when it gives more than 80\% to a regime, it is right in only 48\% of the cases. The confusion matrix also shows that it does not recognise all regimes
+equally well. It finds 74\% of the months of stagflation, but only 22\% of the slowdowns and 19\% of the
+reflations. Among the 125 months of slowdown, 55 are predicted as stagflation, so the model often finds the low
+growth but expects too much inflation.
+
+\Cref{tab:scores} gives all scores. Six months ahead, the errors on the regimes are smaller, but the
+best forecast is this same naive forecast (1.120).
+For recessions, the neural network has the smallest error at six months (0.239), but the answers to
+our three questions remain unclear at this horizon too.
+
+\begin{table}[t]
+  \centering\footnotesize\setlength{\tabcolsep}{4pt}
+  \caption{Average errors on the test months (lower is better). The lowest log loss of each
+  column is in bold, which does not mean that the model is significantly better.}
+  \label{tab:scores}
+  \input{tables/1_scores}
+\end{table}
+
+\subsection{The three questions}
+\Cref{fig:questions} shows the results for our three questions, and we cannot conclude
+for any of them.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{3_three_questions}
+  \caption{Difference in log loss between two models, with its 95\% margin of error. On the left of
+  the dashed line, the first model named has the smaller error. The two panels have different scales.}
+  \label{fig:questions}
+\end{figure}
+
+\textbf{More information.} With nine variables instead of three, the error falls by 0.071 for the
+regimes ($p = 0.42$) but rises by 0.025 for recessions ($p = 0.71$), and both margins include zero.
+
+\textbf{Non-linearity.} The neural network does not improve on the logit that uses the same factors,
+and the two errors are almost identical for recessions. Averaging ten networks does help, since a single
+network scores 1.520 on average for the regimes, against 1.438 for the ten together.
+
+\textbf{Machine learning or econometrics.} For the regimes, the penalised logit has a smaller error
+than the classical logit. The difference is large ($-0.235$), but so is its margin of error. For
+recessions, the sign is the opposite and the probit does better by 0.055. In this case the margin
+does not include zero, but the result is no longer significant once we correct for three questions
+($p = 0.11$). The Brier score gives a clearer advantage to the probit ($p = 0.006$ after correction).
+However, we had chosen the log loss as our main score, so our conclusion stays the same: we find
+no evidence that machine learning beats the probit.
+
+\subsection{Origin of the gain on regimes}
+The penalised logit differs from the classical logit in two ways, as it has a penalty and six more
+variables. We separated the two effects after seeing the main results, so this analysis is
+exploratory. With the same three variables, the penalty alone reduces the error by 0.164, while the
+six extra variables only add 0.071, so the penalty explains about 70\% of the gain. In fact, when the main model
+chose its penalty on past data, it took a fairly strong one (10 or 100) in 38 of the 42 years. A possible
+explanation is that, with few periods to learn from, a model gains more from being careful than from
+using more variables.
+
+\subsection{Error analysis}
+\Cref{fig:recessions} shows the probability of recession given by the probit and by our main machine
+learning model. It stops in February 2025, because a recession after this date could still be announced.
+Before 2019, both rise before recessions but never go above 50\%. The largest mistakes
+come later. In 2024, both models gave a probability above 60\% on average, but no recession came. The
+yield curve had been negative one year earlier, which had usually been a sign of recession. Machine
+learning also gave a false alert of 95\% for early 2022, probably because the Covid crisis had pushed
+its variables to unusual values one year before. For the two recession months of 2020, it gave about
+60\% and the probit 30\%, but nobody could foresee Covid one year earlier, so we do not count this as a success.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{4_recession_probabilities}
+  \caption{Probability of recession given 12 months before, for the months from January 1986 to
+  February 2025.}
+  \label{fig:recessions}
+\end{figure}
+
+For the regimes, machine learning was slow to accept that inflation had fallen. From 1986 to 1999,
+inflation was high in 21\% of the months, but the penalised logit gave it a probability of 57\% on
+average and the neural network 67\%. A likely reason is that they had learned a lot from the 1970s,
+when inflation was high almost all the time.
+
+\subsection{Robustness}
+\label{sec:robustness}
+\Cref{tab:robustness} shows what happens to the third question when we change one choice at a time. In
+the first test, we measure growth with employment and industrial production together. In the second, we
+compare each variable with its whole past instead of the last ten years. In the third, we leave out the
+forecasts for the Covid years, 2020 and 2021, and in the fourth, we use the first published version of
+the regimes.
+
+\begin{table}[t]
+  \centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+  \caption{Machine learning against econometrics when one choice changes, 12 months ahead.
+  A negative number means that machine learning is better, and the $p$-values are corrected for three
+  questions. The labels of recessions do not change in the last
+  test.}
+  \label{tab:robustness}
+  \input{tables/2_robustness}
+\end{table}
+
+With our definition of a win, machine learning never wins. In the first test, it does beat the classical logit on the regimes, but it
+does not beat an even guess (1.401 against 1.386), and it loses to the probit on recessions. Two other
+answers also change for the regimes in this test: nine variables beat three ($p = 0.048$), and the neural
+network loses to the logit ($p = 0.018$). We read them with caution, because they appear only in this test
+and the first one is no longer significant with blocks of 24 months ($p = 0.08$). The other three tests do not change any conclusion.
+
+We also ran three other tests. Adding the corporate credit spread does not bring a significant gain
+($p = 0.50$ for the regimes and $0.41$ for recessions). In a test added after seeing
+the main results, PCA with a logit and
+the neural network use only three variables. They do not beat an even guess on the regimes (1.479 and 1.572 against 1.386), or the
+probit on recessions (0.277 and 0.312 against 0.250). We also removed each period of three years in turn, and the
+size of the difference in the third question changes, but never its sign.
+
+\subsection{Limits}
+Our main limit is the number of events. We test the models on only four recessions, and since
+neighbouring months look alike, 489 months of forecasts contain much less information than 489 separate
+cases. As a result, most of our margins of error are wide. This does not prove that the models are
+equally good, it only means that our data cannot separate them. The definition of the regimes is also
+our own choice, and another limit between high and low can change the results, as shown in
+\cref{tab:robustness}. Finally, our results are for one country.
+
+\section{Conclusion}
+We asked whether machine learning identifies and predicts US macroeconomic regimes better than classical
+econometrics. Twelve months ahead, we find no conclusive evidence that it does. For the four regimes, our
+main machine learning model makes smaller errors than the classical logit, but the difference is not
+significant and no model clearly beats an even guess. For recessions, we find no evidence that machine
+learning beats a probit with one variable. The methods that identify a recession as it happens get
+similar scores, but four recessions are too few to rank them.
+
+The most useful idea from machine learning in this project is the penalty. It seems to explain most of
+the gain on regimes, more than the extra variables, while the neural network brings no clear gain. For someone who uses such forecasts, this suggests starting with a small and careful model, and looking at its margin of error before trusting it.
+It is the idea of Occam's razor: when a complex model is not clearly better, we prefer the simple one.
+
+Since new US recessions are rare, more data will not come quickly. A natural next step is to use several
+countries, which would give more recessions and more changes of regime to learn from.
+
+\clearpage
+\appendix
+\section{Declaration of tools used}\leavevmode\par\bigskip
+\noindent\textbf{AI tools.} Claude Code took part in the following tasks:
+\begin{itemize}
+\item \textbf{Methodology:} discussing and reviewing methods, project planning.
+\item \textbf{Code:} assisting with writing, debugging and reviewing scripts. The first lines of each file
+describe the tasks assigned to the tool.
+\item \textbf{Paper:} assisting with drafting and reviewing the text, figures, tables.
+\end{itemize}
+No other AI tool was used. The author made the methodological choices and the decisions, reviewed and
+validated the work at each stage, and is responsible for the results and for all the content.
+
+\medskip\noindent\textbf{Other code.} No code was copied from the course, a website or another person. The Python libraries are listed in \texttt{requirements.txt}. The layout uses the
+SIAM article class, from the Overleaf template for SIAM journals.
+
+\clearpage
+\bibliographystyle{siamplain}
+\bibliography{references}
+
+\end{document}

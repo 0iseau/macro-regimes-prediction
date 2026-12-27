@@ -1,23 +1,17 @@
-"""Stage 2 -- one clean table, without information from the future.
+"""Stage 2 -- build one clean table.
 
-Row t holds only what was known at the end of month t:
+Each row holds only what was known at the end of the month. Rates and stock
+prices are known at once, the other series one month later. Unemployment is the
+current version, slightly revised.
 
-  - rates and S&P 500: month t is known;
-  - payrolls, industrial production, housing starts: numbers of the vintage
-    published in month t, which normally stop at month t-1;
-  - prices, unemployment, credit spread: month t-1. Unemployment is the
-    current version, slightly revised since its first publication.
-
-Levels are turned into yearly changes, because a level that always rises says
-nothing about the business cycle.
-
-Input:  data/raw/monthly.csv and data/raw/vintages_*.csv (stage 1)
-Output: data/processed/panel.csv, one row per month from 1968-02 to 2026-09
+Input:  data/raw/ (stage 1)
+Output: data/processed/panel.csv    one row per month, 1968-02 to 2026-09
+        results/cleaning.csv        effect of each cleaning decision
 
     python code/02_clean.py
 
-Written with Claude Code (Anthropic), asked to apply the cleaning rules chosen
-by Danny Al Fallouji and to test that no future information is used.
+Claude Code was asked to apply the cleaning rules chosen and check for
+look-ahead bias.
 """
 
 from __future__ import annotations
@@ -25,7 +19,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from helpers import (LATE, PROCESSED, RAW, fill_october_2025, gap, read_monthly,
+from helpers import (LATE, PROCESSED, RAW, RESULTS, fill_october_2025, gap, read_monthly,
                      read_vintages, yearly_change)
 
 FIRST = pd.Period("1968-02")   # first vintage of housing starts
@@ -107,6 +101,36 @@ def check_no_future(monthly: pd.DataFrame, vintages: dict[str, pd.DataFrame],
     return len(dates)
 
 
+def effects(monthly: pd.DataFrame, vintages: dict[str, pd.DataFrame],
+            panel: pd.DataFrame) -> pd.Series:
+    """What would change without each cleaning decision."""
+    months = panel.index
+    result = {"raw_months": len(monthly), "raw_series": monthly.shape[1],
+              "raw_empty_cells": int(monthly.isna().sum().sum()), "clean_months": len(panel)}
+
+    # Bill rate left as quoted
+    as_quoted = (monthly.rate_10y - monthly.rate_3m).reindex(months)
+    result["spread_wrong_sign_months"] = int(((as_quoted > 0) != (panel.term_spread > 0)).sum())
+    result["spread_largest_error"] = (as_quoted - panel.term_spread).abs().max()
+
+    # Numbers of today instead of those of the time, with the same delay
+    for name, column in (("payrolls", "growth_gap"), ("industrial_production", "production_gap")):
+        today = known_with_lag(gap(vintages[name].iloc[:, -1].dropna()), months)
+        result[f"{name}_other_side_months"] = int(((today >= 0) != (panel[column] >= 0)).sum())
+        result[f"{name}_mean_revision"] = (today - panel[column]).abs().mean()
+
+    # October 2025 dropped: "12 rows before" then means 13 months before
+    right = yearly_change(fill_october_2025(monthly).cpi)
+    dropped = yearly_change(monthly.cpi.dropna())
+    result["october_2025_largest_error"] = (dropped - right).loc["2025-11":].abs().max()
+
+    # Late publications ignored
+    result["late_months"] = len({month for late in LATE.values() for month in late})
+    # Credit spread required in every row
+    result["months_lost_with_credit_spread"] = int(panel.credit_spread.isna().sum())
+    return pd.Series(result, name="value").rename_axis("effect")
+
+
 def main() -> None:
     monthly = read_monthly(RAW / "monthly.csv")
     vintages = {name: read_vintages(name) for name in VINTAGES}
@@ -118,11 +142,16 @@ def main() -> None:
 
     PROCESSED.mkdir(parents=True, exist_ok=True)
     panel.to_csv(PROCESSED / "panel.csv", float_format="%.6f", lineterminator="\n")
+    changes = effects(monthly, vintages, panel)
+    RESULTS.mkdir(exist_ok=True)
+    changes.to_csv(RESULTS / "cleaning.csv", float_format="%.4f", lineterminator="\n")
 
     print(f"{len(panel)} months, {panel.index[0]} to {panel.index[-1]}, "
           f"{panel.shape[1]} variables")
     print(f"Empty cells: {int(panel.isna().sum().sum())}, all in credit_spread before 1973-02")
     print(f"No future information: same rows after cutting the data at {tested} dates")
+    print()
+    print(changes.round(2).to_string())
     print()
     print(panel.describe().T[["mean", "std", "min", "50%", "max"]].round(2).to_string())
 

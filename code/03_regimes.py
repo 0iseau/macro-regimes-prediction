@@ -1,30 +1,25 @@
-"""Stage 3 -- give each month its macroeconomic regime.
-
-Two questions define four regimes. Is yearly job growth above its median of
-the last 10 years? Is yearly inflation above its own?
+"""Stage 3 -- give each month its regime.
 
                      low inflation              high inflation
     high growth      Disinflationary expansion  Reflation
     low growth       Slowdown                   Stagflation
 
-"High" means equal to or above the median. The confidence of a label is the
-distance to the nearest limit, in percentage points, on the axis (growth or
-inflation) that is closest to it. It describes the label and never changes it.
+"High" means equal to or above the median of the last 10 years.
 
-Three versions of the labels are kept apart:
-  - final: with the frozen data, used to score forecasts;
-  - first: with the first published job numbers, used to measure revisions;
-  - known: the whole history as seen in January of each test year, used to
-    train the models without information from the future.
+Three versions of the regimes:
+  - final: with today's data, to score the forecasts;
+  - first: with the first published job numbers, to measure revisions;
+  - known: as seen each January, to train the models.
 
-Input:  data/raw/ (stage 1) and data/processed/panel.csv (stage 2, for a check)
-Output: data/processed/labels.csv        final and first labels, recessions
-        data/processed/labels_known.csv  one column per January, 1985 to 2026
+Input:  data/raw/ and data/processed/panel.csv (stages 1 and 2)
+Output: data/processed/labels.csv         final and first regimes, recessions
+        data/processed/labels_known.csv   regimes known each January
+        results/regime_choices.csv        the regimes with other rules
 
     python code/03_regimes.py
 
-Written with Claude Code (Anthropic), asked to code the regime rule, the
-confidence levels and the three versions chosen by Danny Al Fallouji.
+Claude Code was asked to check implementation of the regime rule, the
+confidence levels and the three versions.
 """
 
 from __future__ import annotations
@@ -32,8 +27,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from helpers import (LATE, PROCESSED, RAW, fill_october_2025, gap, read_monthly,
-                     read_vintages)
+from helpers import (LATE, PROCESSED, RAW, RESULTS, fill_october_2025, gap, read_monthly,
+                     read_vintages, yearly_change)
 
 FIRST = pd.Period("1967-01")
 LAST = pd.Period("2026-09")
@@ -77,6 +72,50 @@ def known_at(date: pd.Period, vintages: pd.DataFrame, cpi: pd.Series) -> pd.Seri
     inflation = gap(cpi.loc[:last_cpi])
     months = growth.index.intersection(inflation.index)
     return classify(growth[months], inflation[months]).loc[FIRST:]
+
+
+def other_rules(monthly: pd.DataFrame, months: pd.PeriodIndex) -> pd.DataFrame:
+    """The regimes with another limit, no average, or another measure of growth:
+    number of periods since 1967 and share of each regime since 1985."""
+    def median(window):
+        return lambda level: (lambda c: c - c.rolling(window).median())(
+            yearly_change(level).rolling(3).mean())
+
+    def whole_past(level):
+        change = yearly_change(level.loc["1950-01":]).rolling(3).mean()
+        return change - change.expanding(120).median()
+
+    def one_month(level):
+        change = yearly_change(level)
+        return change - change.rolling(120).median()
+
+    def fixed(limit):
+        return lambda level: yearly_change(level).rolling(3).mean() - limit
+
+    jobs, prices = monthly.payrolls, monthly.cpi
+    rules = {
+        "main": (gap(jobs), gap(prices)),
+        "median_5_years": (median(60)(jobs), median(60)(prices)),
+        "median_15_years": (median(180)(jobs), median(180)(prices)),
+        "median_whole_past": (whole_past(jobs), whole_past(prices)),
+        "fixed_2_and_3": (fixed(2)(jobs), fixed(3)(prices)),
+        "no_3_month_average": (one_month(jobs), one_month(prices)),
+        "industrial_production": (gap(monthly.industrial_production), gap(prices)),
+    }
+    rows = {}
+    for name, (growth, inflation) in rules.items():
+        regime = classify(growth[months].round(9), inflation[months].round(9))
+        share = regime.loc["1985-01":].value_counts(normalize=True)
+        rows[name] = {"periods": int((regime != regime.shift()).sum()),
+                      **{r: share.get(r, 0) for r in REGIMES}}
+    table = pd.DataFrame(rows).T
+
+    # Labels that change between the first publication and today
+    for name, series in (("main", "payrolls"), ("industrial_production",) * 2):
+        first = classify(first_published(read_vintages(series), months), gap(prices)[months])
+        final = classify(gap(monthly[series])[months], gap(prices)[months])
+        table.loc[name, "labels_revised"] = (first != final).mean()
+    return table.rename_axis("rule")
 
 
 def check(labels: pd.DataFrame, known: pd.DataFrame) -> None:
@@ -135,6 +174,11 @@ def main() -> None:
     known = pd.DataFrame({date: known_at(date, vintages, monthly.cpi)
                           for date in REFITS}).reindex(months)
     check(labels, known)
+
+    choices = other_rules(monthly, months)
+    RESULTS.mkdir(exist_ok=True)
+    choices.to_csv(RESULTS / "regime_choices.csv", float_format="%.4f", lineterminator="\n")
+    print(choices.round(3).to_string())
 
     labels.to_csv(PROCESSED / "labels.csv", index_label="month",
                   float_format="%.6f", lineterminator="\n")

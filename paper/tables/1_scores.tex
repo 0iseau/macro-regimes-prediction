@@ -1,0 +1,20 @@
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+& \multicolumn{4}{c}{Four regimes} & \multicolumn{4}{c}{Recessions} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+& \multicolumn{2}{c}{12 months} & \multicolumn{2}{c}{6 months} & \multicolumn{2}{c}{12 months} & \multicolumn{2}{c}{6 months} \\
+Model & Log loss & Brier & Log loss & Brier & Log loss & Brier & Log loss & Brier \\
+\midrule
+Even guess & 1.386 & 0.750 & 1.386 & 0.750 & 0.693 & 0.250 & 0.693 & 0.250 \\
+Past frequencies & 1.485 & 0.796 & 1.492 & 0.797 & 0.319 & 0.083 & 0.316 & 0.082 \\
+Usual next regime & 1.419 & 0.745 & \textbf{1.120} & 0.609 & 0.338 & 0.090 & 0.296 & 0.079 \\
+\midrule
+Probit, yield curve & -- & -- & -- & -- & \textbf{0.250} & 0.072 & 0.313 & 0.083 \\
+Logit, 3 variables & 1.627 & 0.808 & 1.403 & 0.637 & 0.268 & 0.078 & 0.301 & 0.082 \\
+\midrule
+Penalised logit, 3 variables & 1.462 & 0.770 & 1.348 & 0.644 & 0.280 & 0.080 & 0.330 & 0.086 \\
+Penalised logit, 9 variables & 1.391 & 0.719 & 1.241 & 0.634 & 0.305 & 0.094 & 0.304 & 0.094 \\
+PCA + logit & \textbf{1.341} & 0.722 & 1.318 & 0.695 & 0.295 & 0.088 & 0.250 & 0.075 \\
+PCA + neural network & 1.438 & 0.755 & 1.337 & 0.683 & 0.295 & 0.096 & \textbf{0.239} & 0.072 \\
+\bottomrule
+\end{tabular}

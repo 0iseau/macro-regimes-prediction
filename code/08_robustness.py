@@ -1,42 +1,29 @@
-"""Stage 8 -- does the answer survive when one choice changes?
+"""Stage 8 -- do the answers change when one choice changes?
 
-One change at a time, 12 months ahead, with the same models, the same three
-questions and the same margins of error as stage 7. Everything is reported.
+Chosen before the scores were known:
+  1. growth measured with jobs and industrial production
+  2. median of the whole past instead of the last 10 years
+  3. without 2020 and 2021
+  4. first published regimes
+  5. with the corporate credit spread
 
-Fixed before any score was known:
-  1. growth measured by jobs AND industrial production, each gap divided by
-     its usual size over 10 years, then averaged
-  2. "high" and "low" compared with the median of the whole past since 1950,
-     instead of the last 10 years
-  3. without the months to forecast in 2020-2021 (Covid)
-  4. scored against the labels first published (regimes only)
-  5. ML1 with and without the corporate credit spread, which starts in 1973:
-     trained since 1974, so the first forecast is made in January 1990
+Added after the scores were known:
+  6. PCA models with 3 variables only
+  - effect of the penalty and of the extra variables
+  - without each block of 36 months in turn
 
-Announced in the proposal, but run after the scores were known:
-  6. ML2 and ML3 on the small set of 3 variables, the one of E2
+In test 1, two answers on regimes depend on chance: read them with caution.
 
-Exploratory, decided after the scores were known:
-  - what does ML1 gain over E2: the penalty, or the 6 extra variables?
-  - ML1 with the same penalty every year, for each of the 6 penalties
-  - the three questions without each block of 36 months in turn (the last
-    block is shorter)
-
-Limit: in test 1, two verdicts on regimes depend on chance. "The network loses"
-disappears with other starting seeds, and "9 variables beat 3" with other
-bootstrap draws or blocks of 24 months. Read both as inconclusive.
-
-Input:  data/ and results/forecasts_*.csv (stages 1, 2, 3, 5 and 6)
-Output: results/robustness_questions.csv   the three questions in tests 1 to 4
-        results/robustness_scores.csv      log loss of every model in every test
-        results/robustness_pairs.csv       one model against another: tests 5
-                                           and 6, penalty or variables
-        results/robustness_periods.csv     the questions without each block
+Input:  data/ and results/ (stages 1 to 6)
+Output: results/robustness_questions.csv   the three questions, tests 1 to 4
+        results/robustness_scores.csv      scores of every model
+        results/robustness_pairs.csv       comparisons of two models
+        results/robustness_periods.csv     without each block of months
 
     python code/08_robustness.py
 
-Written with Claude Code (Anthropic), asked to code the tests chosen by
-Danny Al Fallouji.
+Claude code was asked to control the implementation of the robustness tests and
+check the saved files.
 """
 
 from __future__ import annotations

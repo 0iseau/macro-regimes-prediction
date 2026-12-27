@@ -1,27 +1,21 @@
-"""Stage 5 -- the reference forecasts that machine learning has to beat.
+"""Stage 5 -- the simple forecasts and the econometric models.
 
-Three forecasts without any model:
-  B0  the same probability for every outcome;
-  B1  the frequencies of the past;
-  B2  transitions: where do we usually go from today's state? The state is the
-      regime known today or, for recessions, high or low growth, because the
-      NBER announces recessions months later.
+  B0  same probability for every outcome
+  B1  past frequencies
+  B2  what usually followed the current state
+  E1  probit on the yield curve (recessions only)
+  E2  logit on growth, inflation and the yield curve
 
-Two classical econometric models, without regularisation:
-  E1  probit on the term spread (Estrella and Mishkin, 1998), recessions only;
-  E2  logit on the small set: growth gap, inflation gap and term spread.
-
-This stage only writes probabilities. No score is computed before stage 7, so
-that the rules of the test cannot be adapted to the results.
+Nothing is scored before stage 7.
 
 Input:  data/processed/ (stages 2 and 3)
-Output: results/forecasts_regime_baselines.csv, forecasts_recession_baselines.csv
-        results/probit_coefficients.csv   the probit at each January
+Output: results/forecasts_<target>_baselines.csv
+        results/probit_coefficients.csv
 
     python code/05_baselines.py
 
-Written with Claude Code (Anthropic), asked to code the references chosen by
-Danny Al Fallouji.
+Claude Code was asked to review, optimize and check the baselines and the probit 
+coefficients.
 """
 
 from __future__ import annotations

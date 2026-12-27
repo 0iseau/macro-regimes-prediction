@@ -1,27 +1,17 @@
-"""Stage 1 -- get the data and freeze it.
+"""Stage 1 -- download the 11 series and freeze them.
 
-Gets the 11 series of the project: 10 downloaded from their official
-publishers (or a public mirror of them), and the recession dates typed below.
-They are cut at a fixed date. If a publisher later corrects past values, the
-fingerprints no longer match and the script says so.
+The data stop at a fixed date. If a source changes its past values, the script
+says so. Nothing is cleaned here.
 
-Nothing is cleaned here: gaps stay empty and no series is transformed.
-
-Output (data/raw/):
-  downloads/            the files exactly as published
-  monthly.csv           one row per month, one column per series
-  vintages_<name>.csv   payrolls, industrial production, housing starts:
-                        one column per publication month, so that column
-                        2008-09 holds the numbers known in September 2008
-Output (data/):
-  checksums.csv         fingerprint of each frozen table, to detect changes
-  open_data.csv         the series that may be shared freely (US government
-                        and NBER), so that they can be read on GitHub
+Output: data/raw/monthly.csv            one row per month, one column per series
+        data/raw/vintages_<name>.csv    the numbers as published each month
+        data/raw/downloads/             the original files
+        data/checksums.csv              to detect changes in the data
+        data/open_data.csv              the series that may be shared
 
     python code/01_get_data.py
 
-Written with Claude Code (Anthropic), asked to download, check and freeze the
-series chosen by Danny Al Fallouji.
+Claude Code was asked to check and freeze the series chosen.
 """
 
 from __future__ import annotations

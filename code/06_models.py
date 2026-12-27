@@ -1,37 +1,22 @@
-"""Stage 6 -- three machine learning models, each with one job.
+"""Stage 6 -- the machine learning models.
 
-  ML1  logit with a ridge penalty on the 9 variables: the main model, compared
-       with classical econometrics. The same model on 3 variables only shows
-       what the extra information brings.
-  ML2  the 9 variables summarised by principal components (PCA), then the same
-       logit: the point of comparison for ML3.
-  ML3  a small neural network on exactly the same components: does
-       non-linearity help? Its result depends on random starting weights, so
-       the forecast is the average of 10 networks.
+  ML1  logit with a ridge penalty, on 9 variables (main model) or 3
+  ML2  PCA, then the same logit
+  ML3  PCA, then a small neural network (average of 10)
 
-Settings are chosen every January, on the past only: four successive blocks of
-24 months are predicted from the months before them, leaving a gap so that no
-outcome is used before it was known. The setting with the lowest log loss is
-kept. The list of settings was fixed before any result and is never extended.
-Inside this tuning, regimes are labelled as known in the January of training,
-and the late release of December 1995 prices is ignored (no effect on results).
-
-Limit: with a weak penalty, a network can end in different solutions after
-tiny rounding differences. ML1 and ML2 are the same with other versions of the
-libraries, ML3 is not always. The saved files are those used in the paper.
-
-No forecast is scored here: that is stage 7.
+Settings are chosen every January on past data only: four blocks of 24 months
+are predicted, and the setting with the lowest log loss is kept. The results of
+ML3 can change a little with other versions of the libraries.
 
 Input:  data/processed/ (stages 2 and 3)
 Output: results/forecasts_<target>_ml.csv   probabilities
         results/settings_<target>.csv       settings chosen each January
-        results/networks_<target>.csv       the 10 networks one by one, each with
-                                            its own 0.1% floor
+        results/networks_<target>.csv       the 10 networks one by one
 
     python code/06_models.py
 
-Written with Claude Code (Anthropic), asked to code the models and the tuning
-rules chosen by Danny Al Fallouji.
+Claude code was asked to check the implementation of the three models, the tuning and 
+the saved files. Also asked for optimization and parallelization of the code.
 """
 
 from __future__ import annotations

@@ -240,3 +240,14 @@ data/processed/
 .vscode/
 .DS_Store
 .idea/
+
+# SIAM style files: their licence forbids sharing them alone
+paper/siamart171218.cls
+paper/siamplain.bst
+
+# LaTeX working files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.synctex.gz

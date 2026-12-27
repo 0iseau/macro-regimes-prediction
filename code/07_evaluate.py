@@ -1,46 +1,28 @@
 """Stage 7 -- score the forecasts and answer the three questions.
 
-The questions, the scores and the rule for a winner were fixed before any
-score was computed:
-  1. information     ML1 with 9 variables against ML1 with 3
-  2. non-linearity   ML3 (network) against ML2 (logit), same components
-  3. ML against econometrics   ML1 with 9 variables against the probit E1
-     (recessions) or the logit E2 (regimes)
-The answer is read 12 months ahead; 6 months is secondary.
+  1. more information: 9 variables or 3?
+  2. non-linearity: neural network or logit?
+  3. machine learning or econometrics?
 
-Scores (lower is better), against the final labels:
-  log loss   -log(probability given to what happened): the main score
-  Brier      squared distance between probabilities and what happened
+The main score is the log loss 12 months ahead. The Brier score and the 6-month
+horizon are secondary. The margins of error come from 5,000 draws of blocks of
+36 months, with Holm's correction for three questions. A model wins if the
+result is significant and if it also beats the best simple forecast. These
+rules were fixed before any model was scored.
 
-Margin of error: neighbouring months look alike, so whole blocks of 36 months
-are drawn at random, 5,000 times (24 months as a check). Holm's correction
-accounts for asking three questions per target and horizon. Verdicts:
-  wins           significant at 5% and better than the best of B0, B1 and B2
-  beats its rival, not the naive forecasts    significant, but useless
-  loses          significantly worse than its rival
-  inconclusive   anything else: the data cannot tell, not "equally good"
-Only the log loss decides. The Brier score, the blocks of 24 months and a
-Diebold-Mariano test are shown as checks. With few independent episodes, such
-intervals are somewhat too narrow.
-
-The in-sample score is not on the same months as the out-of-sample one: it
-uses the training months of each January, with more recessions before 1985.
-Compare each model with B1 in the same column, not one column with the other.
-
-Input:  results/forecasts_*.csv, networks_*.csv, settings_*.csv (stages 5, 6)
-        data/processed/ (stages 2 and 3)
-Output: results/evaluate_scores.csv        every model, out of sample and in sample
+Input:  results/ (stages 5 and 6) and data/processed/ (stages 2 and 3)
+Output: results/evaluate_scores.csv        scores of every model
         results/evaluate_questions.csv     the three questions
-        results/evaluate_groups.csv        log loss by period, outcome, confidence
-        results/evaluate_confusion.csv     most likely outcome against the truth
+        results/evaluate_groups.csv        log loss by period and outcome
+        results/evaluate_confusion.csv     confusion matrices
         results/evaluate_classes.csv       precision, recall, F1
-        results/evaluate_reliability.csv   announced against observed frequencies
+        results/evaluate_reliability.csv   forecast and observed frequencies
         results/evaluate_networks.csv      the 10 networks one by one
 
     python code/07_evaluate.py
 
-Written with Claude Code (Anthropic), asked to code the scores and the rules
-chosen by Danny Al Fallouji.
+Written with Claude Code, asked to code the scores and the rules
+chosen, and to check the results and the saved files.
 """
 
 from __future__ import annotations

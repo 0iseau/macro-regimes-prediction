@@ -1,8 +1,7 @@
-"""Code shared by more than one stage: paths, downloads, file reading, late
-publications and the "gap" that measures high or low growth and inflation.
+"""Functions shared by several stages: paths, downloads, file reading, late
+publications and the gap that measures growth and inflation.
 
-Written with Claude Code (Anthropic), asked for a download function that
-retries when the network fails, and for the gap chosen by Danny Al Fallouji.
+Helped by Claude code to ensure consistency and maximize reusability.
 """
 
 from __future__ import annotations

@@ -1,22 +1,16 @@
-"""Stage 9 -- the five figures of the paper, one idea each.
+"""Stage 9 -- draw the four figures of the paper.
 
-  1. growth and inflation, each high or low, give four regimes
-  2. in October 2008, official figures showed only half of the job losses
-  3. twelve months ahead, no model clearly beats an even guess on regimes
-  4. the three questions have no clear answer
-  5. both approaches announced a recession for 2024 that did not come
+  1. the four regimes
+  2. prediction of the four regimes
+  3. the three questions
+  4. probability of recession
 
-The title of a figure states its idea. Before drawing, each function checks
-that the numbers still support this title, and stops if they do not.
-
-Input:  data/raw/vintages_payrolls.csv, data/processed/labels.csv,
-        results/evaluate_*.csv and results/forecasts_recession_*.csv
-Output: figures/*.pdf (paper) and figures/*.png (screen)
+Input:  data/processed/labels.csv and results/ (stages 3 and 5 to 7)
+Output: figures/*.pdf and figures/*.png
 
     python code/09_figures.py
 
-Written with Claude Code (Anthropic), asked to draw the five figures chosen by
-Danny Al Fallouji.
+Helped by Claude code to personnalize the figures.
 """
 
 from __future__ import annotations
@@ -28,10 +22,10 @@ matplotlib.use("Agg")    # draw to files, no window
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from helpers import FIGURES, PROCESSED, RESULTS, read_monthly, read_vintages  # noqa: E402
+from helpers import FIGURES, PROCESSED, RESULTS, read_monthly  # noqa: E402
 
 # Colours tested for colour-blind readers; names are always written as well.
-BLUE, ORANGE, AQUA, YELLOW, VIOLET = "#257de0", "#f47230", "#00b894", "#f2a600", "#6a4ce2"
+BLUE, ORANGE, AQUA, YELLOW = "#257de0", "#f47230", "#00b894", "#f2a600"
 INK, GREY, SHADE, GRID = "#191919", "#666666", "#dcdcdc", "#ececec"
 ML, ECONOMETRICS, NAIVE = BLUE, ORANGE, "#8c8c8c"
 
@@ -77,57 +71,20 @@ def four_regimes(labels: pd.DataFrame) -> None:
     share = labels.regime.value_counts(normalize=True)
     assert set(share.index) == set(boxes)
 
-    figure, axis = plt.subplots(figsize=(WIDTH, 2.6), layout="constrained")
+    figure, axis = plt.subplots(figsize=(WIDTH, 2.2), layout="constrained")
     for name, (column, row, colour) in boxes.items():
         axis.add_patch(plt.Rectangle((column + 0.015, row + 0.03), 0.97, 0.94, color=colour,
                                      alpha=0.22, linewidth=0))
-        # Example: the longest period, the latest one if two are equal
-        start, end = max(spells(labels.regime == name), key=lambda spell: (
-            (spell[1].to_period("M") - spell[0].to_period("M")).n, spell[0]))
         middle = column + 0.5
-        axis.text(middle, row + 0.76, name, ha="center", va="center", fontsize=9,
+        axis.text(middle, row + 0.63, name, ha="center", va="center", fontsize=9,
                   fontweight="bold")
-        axis.text(middle, row + 0.47, f"{share[name]:.0%} of months", ha="center", va="center",
+        axis.text(middle, row + 0.36, f"{share[name]:.0%} of months", ha="center", va="center",
                   fontsize=9)
-        axis.text(middle, row + 0.22, f"e.g. {start:%b %Y} to {end:%b %Y}", ha="center",
-                  va="center", fontsize=7, color=GREY)
     axis.set(xlim=(0, 2), ylim=(0, 2))
     axis.set_xticks([0.5, 1.5], ["Growth low", "Growth high"], fontsize=8.5, color=INK)
     axis.set_yticks([0.5, 1.5], ["Inflation\nlow", "Inflation\nhigh"], fontsize=8.5, color=INK)
     axis.spines[["left", "bottom"]].set_visible(False)
-    save(figure, "1_regimes", "Growth and inflation, high or low: four regimes")
-
-
-def jobs_in_2008(vintages: pd.DataFrame) -> None:
-    start, seen, last = pd.Period("2007-12"), pd.Period("2008-10"), pd.Period("2008-09")
-    now = vintages.iloc[:, -1]
-    now = (now - now[start]).loc["2007-06":last] / 1000
-    then = vintages[seen]
-    then = (then - then[start]).loc["2007-06":last] / 1000
-    assert then.index[-1] == last and 0.4 < then[last] / now[last] < 0.55
-
-    figure, axis = plt.subplots(figsize=(WIDTH, 2.3), layout="constrained")
-    days = now.index.to_timestamp()
-    axis.fill_between(days, then, now, where=now.index >= start, color=VIOLET, alpha=0.10,
-                      linewidth=0)
-    axis.axhline(0, color="#b5b5b5", linewidth=0.8)
-    for line, colour, name in ((then, NAIVE, "Known in October 2008"),
-                               (now, VIOLET, "Known today")):
-        axis.plot(days, line, color=colour, linewidth=2, solid_capstyle="round")
-        axis.plot(days[-1], line.iloc[-1], "o", color=colour, markersize=6,
-                  markeredgecolor="white")
-        axis.annotate(f"{name}\n{-line.iloc[-1]:.1f} million jobs lost",
-                      (days[-1], line.iloc[-1]), (8, 0), textcoords="offset points", va="center")
-    ticks = pd.PeriodIndex(["2007-06", "2007-09", "2007-12", "2008-03", "2008-06", "2008-09"],
-                           freq="M")
-    axis.set_xticks(ticks.to_timestamp(), ticks.strftime("%b %Y"))
-    axis.set_yticks([-1.5, -1, -0.5, 0], ["-1.5", "-1.0", "-0.5", "0"])
-    axis.set(xlim=(days[0], pd.Timestamp("2009-01-20")), ylim=(-1.85, 0.1))
-    axis.grid(axis="y", color=GRID, linewidth=0.6)
-    axis.set_axisbelow(True)
-    axis.set_ylabel("Jobs since December 2007\n(millions)")
-    save(figure, "2_jobs_2008",
-         "In October 2008, official figures showed only half of the job losses")
+    save(figure, "1_regimes", "The four macroeconomic regimes")
 
 
 def regime_scores(scores: pd.DataFrame) -> None:
@@ -154,54 +111,43 @@ def regime_scores(scores: pd.DataFrame) -> None:
                       textcoords="offset points", va="center",
                       ha="right" if value < guess else "left")
     axis.axvline(guess, color=GREY, linewidth=1.2, dashes=(5, 3), zorder=0)
-    axis.annotate(f"Even guess, 25% each: {guess:.2f}", (guess, 1), (4, 1),
+    axis.annotate(f"Even guess: {guess:.2f}", (guess, 1), (4, 1),
                   xycoords=("data", "axes fraction"), textcoords="offset points",
                   va="bottom", color=GREY)
-    axis.annotate("better than a guess", (guess, 0), (-6, 4), color=GREY, fontsize=6.8,
-                  xycoords=("data", "axes fraction"), textcoords="offset points", ha="right")
-    axis.annotate("worse than a guess", (guess, 0), (6, 4), color=GREY, fontsize=6.8,
-                  xycoords=("data", "axes fraction"), textcoords="offset points")
     axis.set_yticks(range(len(rows)), [name for _, name, _ in reversed(rows)], color=INK)
-    axis.set(xlim=(1.25, 1.70), ylim=(-1.1, len(rows) - 0.4))
+    axis.set(xlim=(1.25, 1.70), ylim=(-0.6, len(rows) - 0.4))
+    axis.set_xticks([1.3, 1.4, 1.5, 1.6, 1.7])
     axis.spines["left"].set_visible(False)
-    axis.set_xlabel("Error of the probabilities (log loss): lower is better")
+    axis.set_xlabel("Log loss (lower is better)")
     for name, colour in (("Naive", NAIVE), ("Econometrics", ECONOMETRICS),
                          ("Machine learning", ML)):
         axis.plot([], [], "o", color=colour, label=name, markersize=6)
     axis.legend(frameon=False, loc="center right", handletextpad=0.2, bbox_to_anchor=(1, 0.36))
-    save(figure, "3_regime_scores",
-         "Regimes 12 months ahead: no model clearly beats an even guess")
+    save(figure, "2_regime_scores", "Prediction of the four regimes, 12 months ahead")
 
 
 def three_questions(questions: pd.DataFrame) -> None:
     table = questions.query("horizon == 12").set_index(["target", "question"])
     assert (table.verdict == "inconclusive").all() and (table.p_holm > 0.05).all()
-    rows = [("ML vs econometrics", "ML rather than\neconometrics?", BLUE),
-            ("information", "9 variables\nrather than 3?", NAIVE),
-            ("non-linearity", "Neural network\nrather than logit?", NAIVE)]
+    rows = [("information", "9 variables vs 3"), ("non-linearity", "Neural network vs logit"),
+            ("ML vs econometrics", "ML vs econometrics")]
 
-    figure, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.4), layout="constrained", sharey=True)
+    figure, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.0), layout="constrained", sharey=True)
     for axis, target, name, limit in zip(axes, ("regime", "recession"),
                                          ("Four regimes", "Recessions"), (0.55, 0.13)):
         axis.axvline(0, color=GREY, linewidth=1.2, dashes=(5, 3), zorder=0)
-        for height, (question, _, colour) in zip((2, 1, 0), rows):
+        for height, (question, _) in zip((2, 1, 0), rows):
             row = table.loc[(target, question)]
-            axis.plot([row.low, row.high], [height, height], color=colour, linewidth=2.4,
+            axis.plot([row.low, row.high], [height, height], color=BLUE, linewidth=2.4,
                       solid_capstyle="round")
-            axis.plot(row.difference, height, "o", color=colour, markersize=7,
+            axis.plot(row.difference, height, "o", color=BLUE, markersize=7,
                       markeredgecolor="white")
-        axis.set(xlim=(-limit, limit), ylim=(-0.5, 2.95))
-        axis.text(-0.05 * limit, 2.6, "\N{LEFTWARDS ARROW} yes", ha="right")
-        axis.text(0.05 * limit, 2.6, "no \N{RIGHTWARDS ARROW}")
+        axis.set(xlim=(-limit, limit), ylim=(-0.5, 2.5))
         axis.set_title(name, fontsize=8, loc="left")
         axis.spines["left"].set_visible(False)
-        axis.set_xlabel("Difference in log loss, with 95% margin", fontsize=6.8)
-    axes[0].set_yticks([2, 1, 0], [text for _, text, _ in rows], color=INK)
-    axes[1].annotate("not significant after\ncorrection (p = "
-                     f"{table.p_holm[('recession', 'ML vs econometrics')]:.2f})",
-                     (0, 2), (5, -7), textcoords="offset points", va="top", fontsize=6.3,
-                     color=GREY)
-    save(figure, "4_three_questions", "Three questions, no clear answer")
+        axis.set_xlabel("Difference in log loss")
+    axes[0].set_yticks([2, 1, 0], [text for _, text in rows], color=INK)
+    save(figure, "3_three_questions", "The three questions, 12 months ahead")
 
 
 def recession_probabilities(forecasts: pd.DataFrame, recession: pd.Series) -> None:
@@ -216,25 +162,19 @@ def recession_probabilities(forecasts: pd.DataFrame, recession: pd.Series) -> No
 
     figure, axis = plt.subplots(figsize=(WIDTH, 2.4), layout="constrained")
     shade_recessions(axis, recession.loc[probit.index[0]:probit.index[-1]])
-    for line, colour, name in ((probit, ECONOMETRICS, "Probit (econometrics)"),
-                               (ml, ML, "Penalised logit, 9 variables (ML)")):
+    for line, colour, name in ((probit, ECONOMETRICS, "Probit"),
+                               (ml, ML, "Penalised logit, 9 variables")):
         axis.plot(line.index.to_timestamp(), 100 * line, color=colour, linewidth=1.4, label=name)
-    axis.set(ylim=(0, 100), xlim=(probit.index[0].start_time, pd.Timestamp("2032-01-01")))
+    axis.set(ylim=(0, 100), xlim=(probit.index[0].start_time, pd.Timestamp("2026-01-01")))
     axis.set_xticks([pd.Timestamp(f"{year}-01-01") for year in range(1990, 2026, 5)],
                     range(1990, 2026, 5))
     axis.set_yticks([0, 25, 50, 75, 100], ["0%", "25%", "50%", "75%", "100%"])
     axis.grid(axis="y", color=GRID, linewidth=0.6)
     axis.set_axisbelow(True)
-    axis.set_ylabel("Probability of recession\nannounced 12 months before")
-    axis.set_xlabel("Month forecast. Grey bands: NBER recessions", loc="left", fontsize=6.8)
-    axis.legend(frameon=False, loc="upper left", ncols=2, bbox_to_anchor=(-0.01, 1.14),
+    axis.fill_between([], [], color=SHADE, label="NBER recessions")
+    axis.legend(frameon=False, loc="upper left", ncols=3, bbox_to_anchor=(-0.01, 1.14),
                 borderaxespad=0)
-    axis.annotate("2022: false alarm,\nML only", (pd.Timestamp("2019-08-01"), 90),
-                  ha="right", va="center")
-    axis.annotate("2024: false\nalarm, both", (probit.index[-1].end_time, 72), (5, 0),
-                  textcoords="offset points", va="center")
-    save(figure, "5_recession_probabilities",
-         "In 2024, both approaches announced a recession that did not come")
+    save(figure, "4_recession_probabilities", "Probability of recession, 12 months ahead")
 
 
 def main() -> None:
@@ -246,7 +186,6 @@ def main() -> None:
 
     print("Figures:")
     four_regimes(labels)
-    jobs_in_2008(read_vintages("payrolls"))
     regime_scores(pd.read_csv(RESULTS / "evaluate_scores.csv"))
     three_questions(pd.read_csv(RESULTS / "evaluate_questions.csv"))
     recession_probabilities(forecasts, labels.recession)

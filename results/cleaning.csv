@@ -1,0 +1,14 @@
+effect,value
+raw_months,921.0000
+raw_series,11.0000
+raw_empty_cells,479.0000
+clean_months,704.0000
+spread_wrong_sign_months,21.0000
+spread_largest_error,0.9366
+payrolls_other_side_months,74.0000
+payrolls_mean_revision,0.2376
+industrial_production_other_side_months,110.0000
+industrial_production_mean_revision,1.2801
+october_2025_largest_error,0.6525
+late_months,3.0000
+months_lost_with_credit_spread,60.0000

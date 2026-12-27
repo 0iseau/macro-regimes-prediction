@@ -1,23 +1,13 @@
-"""The forecasting game, shared by the baselines (stage 5) and the machine
-learning models (stage 6), so that every model plays by the same rules.
+"""Rules of the test, shared by stages 5 and 6.
 
-  - One forecast at the end of each month since January 1985, for 6 and 12
-    months later.
-  - Models are trained again every January on all pairs (inputs of month s,
-    outcome of month s + h) since February 1968 whose outcome was known then.
-  - Regimes: labels as they were known that January. Recessions: only months at
-    least 21 months old, the longest delay of an NBER announcement.
+  - One forecast each month since January 1985, 6 and 12 months ahead.
+  - Models are trained again every January, on outcomes known at that date.
+  - A regime is known after 1 month, a recession after 21 months.
+  - No outcome gets less than 0.1%.
 
-  - No outcome is ever given less than 0.1%, whatever the model: a forecaster
-    who says "impossible" and is wrong would get an infinite penalty.
+`wait` is the number of months before an outcome is known.
 
-A model is a function train(inputs, outcome, classes, wait) that returns
-another function: inputs -> table of probabilities, one column per class.
-`wait` is the number of months before the outcome of a pair is known: a model
-that tunes itself must leave this gap between training and validation months.
-
-Written with Claude Code (Anthropic), asked to code the rules of the test
-chosen by Danny Al Fallouji.
+Corrected and optimized by Claude code.
 """
 
 from __future__ import annotations
