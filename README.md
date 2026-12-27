@@ -41,6 +41,7 @@ pip install -r requirements.txt
 | 6. ML models | `python code/06_models.py` | ~3 min on 8 cores | `results/forecasts_*_ml.csv`, `settings_*.csv`, `networks_*.csv` |
 | 7. Evaluate | `python code/07_evaluate.py` | ~30 s on 8 cores | `results/evaluate_*.csv` |
 | 8. Check robustness | `python code/08_robustness.py` | ~3 min on 8 cores | `results/robustness_*.csv` |
+| 9. Figures | `python code/09_figures.py` | ~5 s | `figures/*.pdf`, `figures/*.png` |
 
 The saved results were made with Python 3.12.10, numpy 2.5.5, scipy 1.18.1,
 pandas 3.1.2, scikit-learn 1.10.0, statsmodels 0.15.0. With other versions, the neural
